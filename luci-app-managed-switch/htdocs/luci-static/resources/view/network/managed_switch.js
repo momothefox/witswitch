@@ -23,12 +23,14 @@ var callVlanList = rpc.declare({
 
 var callVlanSet = rpc.declare({
 	object: 'managed-switch',
-	method: 'vlan_set'
+	method: 'vlan_set',
+	expect: { result: 'ok' }
 });
 
 var callVlanDel = rpc.declare({
 	object: 'managed-switch',
-	method: 'vlan_del'
+	method: 'vlan_del',
+	expect: { result: 'ok' }
 });
 
 var callBridgesList = rpc.declare({
@@ -43,8 +45,18 @@ var callGetConfig = rpc.declare({
 
 var callSetConfig = rpc.declare({
 	object: 'managed-switch',
-	method: 'set_config'
+	method: 'set_config',
+	expect: { result: 'ok' }
 });
+
+function vlanHasMembers(matrix, vid) {
+	var modes = matrix.cells[vid] || {};
+	for (var port in modes) {
+		if (modes[port])
+			return true;
+	}
+	return false;
+}
 
 function formatBytes(n) {
 	n = Number(n) || 0;
@@ -233,7 +245,7 @@ return view.extend({
 
 		return E('div', { 'id': 'vlan-matrix-wrap' }, [
 			E('p', { 'class': 'cbi-section-desc' }, [
-				_('Access = untagged (PVID). Trunk = tagged member. Only one access port per VLAN is recommended.')
+				_('Access = untagged (PVID). Trunk = tagged member. Assign at least one port per VLAN, then use Save & Apply.')
 			]),
 			E('table', { 'class': 'table', 'id': 'vlan-matrix' }, rows),
 			E('div', { 'class': 'cbi-page-actions' }, [
@@ -276,6 +288,7 @@ return view.extend({
 
 	handleAddVlan: function(ev) {
 		ev.preventDefault();
+		var self = this;
 		var input = document.querySelector('#new-vlan-id');
 		var vid = input ? String(input.value || '').trim() : '';
 		var n = Number(vid);
@@ -294,9 +307,9 @@ return view.extend({
 		this.data.matrix.vids.push(vid);
 		this.data.matrix.vids.sort(function(a, b) { return Number(a) - Number(b); });
 		this.data.matrix.cells[vid] = {};
-		this.data.switchPorts.forEach(L.bind(function(port) {
-			this.data.matrix.cells[vid][port] = '';
-		}, this));
+		this.data.switchPorts.forEach(function(port) {
+			self.data.matrix.cells[vid][port] = '';
+		});
 
 		if (input)
 			input.value = '';
@@ -479,9 +492,25 @@ return view.extend({
 		var bridge = this.data.config.bridge || 'br-lan';
 		var matrix = this.data.matrix;
 		var chain = Promise.resolve();
+		var ops = 0;
+
+		function portModes(vid) {
+			var tagged = [];
+			var access = [];
+			var modes = matrix.cells[vid] || {};
+
+			for (var port in modes) {
+				if (modes[port] === 't')
+					tagged.push(port);
+				else if (modes[port] === 'u')
+					access.push(port);
+			}
+			return { tagged: tagged, access: access };
+		}
 
 		this.data.origVids.forEach(function(vid) {
 			if (matrix.vids.indexOf(vid) === -1) {
+				ops++;
 				chain = chain.then(function(v) {
 					return callVlanDel({ bridge: bridge, vid: Number(v) });
 				}.bind(null, vid));
@@ -489,34 +518,32 @@ return view.extend({
 		});
 
 		matrix.vids.forEach(function(vid) {
-			chain = chain.then(function() {
-				var tagged = [];
-				var access = [];
-				var modes = matrix.cells[vid] || {};
+			var pm = portModes(vid);
 
-				for (var port in modes) {
-					if (modes[port] === 't')
-						tagged.push(port);
-					else if (modes[port] === 'u')
-						access.push(port);
+			if (!pm.tagged.length && !pm.access.length) {
+				if (self.data.origVids.indexOf(vid) !== -1) {
+					ops++;
+					chain = chain.then(function(v) {
+						return callVlanDel({ bridge: bridge, vid: Number(v) });
+					}.bind(null, vid));
 				}
+				return;
+			}
 
-				if (!tagged.length && !access.length) {
-					if (self.data.origVids.indexOf(vid) !== -1)
-						return callVlanDel({ bridge: bridge, vid: Number(vid) });
-					return null;
-				}
-
-				return callVlanSet({
-					bridge: bridge,
-					vid: Number(vid),
-					tagged_ports: tagged.join(' '),
-					access_ports: access.join(' ')
-				});
-			});
+			ops++;
+			chain = chain.then((function(v, tagged, access) {
+				return function() {
+					return callVlanSet({
+						bridge: bridge,
+						vid: Number(v),
+						tagged_ports: tagged.join(' '),
+						access_ports: access.join(' ')
+					});
+				};
+			})(vid, pm.tagged, pm.access));
 		});
 
-		return chain;
+		return chain.then(function() { return ops; });
 	},
 
 	performSave: function() {
@@ -524,20 +551,49 @@ return view.extend({
 
 		self.collectMatrixFromDom();
 
+		var empty = self.data.matrix.vids.filter(function(vid) {
+			return !vlanHasMembers(self.data.matrix, vid);
+		});
+
+		if (empty.length) {
+			ui.addNotification(null, E('p', {}, [
+				_('Assign at least one port (Access or Trunk) for VLAN(s): %s, then Save & Apply.')
+					.format(empty.join(', '))
+			]), 'danger');
+			return Promise.resolve();
+		}
+
 		var warnings = self.checkSafeApply();
 		var confirm = warnings.length
 			? self.confirmWarnings(warnings)
 			: Promise.resolve();
 
 		return confirm.then(function() {
-			return self.saveSettings().then(function() {
-				return self.saveVlans();
-			}).then(function() {
-				self.data.origVids = self.data.matrix.vids.slice();
-				ui.addNotification(null, E('p', {}, _('VLAN configuration saved. Network reloaded.')), 'info');
-			});
+			return self.saveVlans();
+		}).then(function(ops) {
+			if (!ops) {
+				ui.addNotification(null, E('p', {}, _('No VLAN changes to apply.')), 'warning');
+				return Promise.reject(new Error('noop'));
+			}
+			return self.saveSettings();
+		}).then(function() {
+			return self.load();
+		}).then(function(data) {
+			self.data = data;
+			self.data.origVids = self.data.matrix.vids.slice();
+			self.rerenderVlanMatrix();
+			if (self.data.bridges[self.data.config.bridge || 'br-lan'])
+				self.data.bridges[self.data.config.bridge || 'br-lan'].vlan_filtering =
+					self.data.matrix.vids.some(function(vid) {
+						return vlanHasMembers(self.data.matrix, vid);
+					});
+			ui.addNotification(null, E('p', {}, _('VLAN configuration saved. Network reloaded.')), 'info');
 		}).catch(function(err) {
-			if (err && err.message === 'cancelled')
+			if (err && err.message === 'cancelled') {
+				ui.addNotification(null, E('p', {}, _('Save cancelled.')), 'warning');
+				return;
+			}
+			if (err && err.message === 'noop')
 				return;
 			ui.addNotification(null, E('p', {}, _('Save failed: %s').format(err)), 'danger');
 			throw err;
@@ -545,19 +601,20 @@ return view.extend({
 	},
 
 	pollPortStatus: function() {
-		return callPortStatus().then(L.bind(function(res) {
+		var self = this;
+		return callPortStatus().then(function(res) {
 			var table = document.querySelector('#port-status-table');
 			if (!table)
 				return;
 
-			var rows = this.renderPortRows(res.ports || {});
+			var rows = self.renderPortRows(res.ports || {});
 			while (table.rows.length > 1)
 				table.deleteRow(1);
 
 			rows.forEach(function(row) {
 				table.appendChild(row);
 			});
-		}, this));
+		});
 	},
 
 	render: function(data) {
@@ -571,7 +628,7 @@ return view.extend({
 		var platform = data.config.platform_label || data.config.target || '';
 		var self = this;
 
-		poll.add(L.bind(this.pollPortStatus, this), 5);
+		poll.add(this.pollPortStatus.bind(this), 5);
 
 		return E('div', { 'class': 'cbi-map', 'id': 'managed-switch-map' }, [
 			E('h2', {}, [_('Managed Switch')]),

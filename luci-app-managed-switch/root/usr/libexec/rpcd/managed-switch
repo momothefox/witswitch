@@ -420,8 +420,8 @@ cmd_set_config() {
 	json_get_var bridge bridge
 	json_get_var mgmt_vlan mgmt_vlan
 
-	uci -q delete managed-switch.settings 2>/dev/null
-	uci set managed-switch.settings='globals'
+	[ -z "$(uci -q get managed-switch.settings 2>/dev/null)" ] && \
+		uci set managed-switch.settings='globals'
 	[ -n "$bridge" ] && uci set managed-switch.settings.bridge="$bridge"
 	[ -n "$mgmt_vlan" ] && uci set managed-switch.settings.mgmt_vlan="$mgmt_vlan"
 	uci commit managed-switch
