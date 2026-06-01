@@ -168,7 +168,7 @@ config mirror 'mirror_lan1'
 - [x] Mirror rule survives apply cycle (tc ingress 49151)
 - [ ] STP blocks loop when two ports connected (needs physical loop cable)
 - [ ] LuCI apply does not lock out management IP
-- [ ] Fresh install on MT7621 device
+- [x] Fresh install on MT7621 device (r18 full device-test.sh pass)
 
 ## Build (OpenWrt SDK)
 
