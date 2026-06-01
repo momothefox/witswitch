@@ -73,9 +73,11 @@ IPK files land under:
 bin/packages/<arch>/luci/luci-app-managed-switch_*.ipk
 ```
 
-Install on device:
+Install on device (install dependencies first):
 
 ```bash
+opkg update
+opkg install ethtool
 opkg install luci-app-managed-switch_*.ipk
 /etc/init.d/rpcd restart
 ```

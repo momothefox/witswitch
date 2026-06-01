@@ -27,10 +27,7 @@ default_bridge() {
 }
 
 is_dsa_port() {
-	local port="$1"
-	[ -e "/sys/class/net/$port/dsa/master" ] && return 0
-	[ -e "/sys/class/net/$port/dsa/conduit" ] && return 0
-	return 1
+	witswitch_is_dsa_port "$1"
 }
 
 get_ports() {

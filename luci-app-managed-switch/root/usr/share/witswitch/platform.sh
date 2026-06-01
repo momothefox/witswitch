@@ -41,22 +41,53 @@ witswitch_switch_family_probe() {
 	esac
 }
 
+# Switch driver bound to a netdev (qca8k on mdio_bus, mt7530, classic DSA, …)
+witswitch_port_driver() {
+	local port="$1" link
+
+	link=$(readlink "/sys/class/net/$port/device/driver" 2>/dev/null) || return 1
+	basename "$link"
+}
+
+witswitch_is_switch_driver() {
+	case "$1" in
+		qca8k|qca8k-mdio|mt7530|mt7530-mdio|mt7531|mt7531-mdio) return 0 ;;
+	esac
+	return 1
+}
+
+# Return 0 when $port is a switch user port (not CPU/conduit or bridge/wifi)
+witswitch_is_dsa_port() {
+	local port="$1" driver
+
+	[ -e "/sys/class/net/$port/dsa/master" ] && return 0
+	[ -e "/sys/class/net/$port/dsa/conduit" ] && return 0
+
+	driver=$(witswitch_port_driver "$port") || return 1
+	witswitch_is_switch_driver "$driver"
+}
+
 # DSA driver module name when detectable
 witswitch_dsa_driver() {
-	local port driver link
+	local port driver
 
 	for port in /sys/class/net/*/; do
 		port=$(basename "$port")
 		case "$port" in
 			lo|br-*|wlan*|sit*|ip6*|teql*|ifb*|gre*|tunl*) continue ;;
 		esac
+		driver=$(witswitch_port_driver "$port") || continue
+		if witswitch_is_switch_driver "$driver"; then
+			echo "$driver"
+			return 0
+		fi
 		[ -e "/sys/class/net/$port/dsa/master" ] || continue
-		link=$(readlink "/sys/class/net/$port/device/driver" 2>/dev/null) || continue
-		driver=$(basename "$link")
-		[ -n "$driver" ] && echo "$driver" && return 0
+		echo "$driver"
+		return 0
 	done
 
-	for driver in /sys/bus/platform/drivers/mt7530* /sys/bus/platform/drivers/qca8k*; do
+	for driver in /sys/bus/mdio_bus/drivers/qca8k* \
+		/sys/bus/platform/drivers/mt7530* /sys/bus/platform/drivers/qca8k*; do
 		[ -d "$driver" ] || continue
 		basename "$driver"
 		return 0
