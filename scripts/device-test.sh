@@ -41,9 +41,11 @@ ubus call managed-switch port_label_set '{"port":"lan1","label":""}' >/dev/null
 
 echo ">> Port admin"
 check "admin down" ubus_ok port_admin_set '{"port":"lan4","admin_up":false}'
-check "admin down kernel" sh -c '! port_admin_up lan4'
+check "admin down kernel" sh -c \
+	'! ip link show dev lan4 | sed -n "s/.*<\([^>]*\)>.*/\1/p" | grep -qE "(^|,)UP($|,)"'
 check "admin up" ubus_ok port_admin_set '{"port":"lan4","admin_up":true}'
-check "admin up kernel" sh -c 'port_admin_up lan4'
+check "admin up kernel" sh -c \
+	'ip link show dev lan4 | sed -n "s/.*<\([^>]*\)>.*/\1/p" | grep -qE "(^|,)UP($|,)"'
 
 echo ">> VLAN"
 check "vlan_set" ubus_ok vlan_set \

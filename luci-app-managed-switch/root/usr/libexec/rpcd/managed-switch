@@ -708,6 +708,7 @@ apply_mirror() {
 
 		case "$direction" in
 			ingress|both)
+				tc_ensure_clsact "$source"
 				tc filter add dev "$source" ingress protocol all pref "$MS_TC_MIRROR_PREF" \
 					matchall action mirred egress mirror dev "$dest" 2>/dev/null
 				;;
@@ -745,6 +746,7 @@ apply_qos() {
 		fi
 
 		if [ -n "$rate_ingress" ] && [ "$rate_ingress" -gt 0 ] 2>/dev/null; then
+			tc_ensure_clsact "$port"
 			tc filter add dev "$port" ingress protocol all pref "$MS_TC_QOS_PREF" \
 				matchall action police rate "${rate_ingress}kbit" burst "${burst}kb" drop 2>/dev/null
 		fi

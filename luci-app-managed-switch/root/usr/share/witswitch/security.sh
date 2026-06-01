@@ -6,6 +6,7 @@ MS_TC_STORM_PREF=49153
 EBTABLES_DHCP_CHAIN=WITSWITCH-DHCP-GUARD
 
 security_has_nft_bridge() {
+	command -v nft >/dev/null 2>&1 || return 1
 	nft add table bridge "${WITSWITCH_NFT_TABLE}_probe" 2>/dev/null || return 1
 	nft delete table bridge "${WITSWITCH_NFT_TABLE}_probe" 2>/dev/null
 	return 0
@@ -171,6 +172,12 @@ storm_clear_port() {
 	tc filter del dev "$port" ingress pref "$MS_TC_STORM_PREF" 2>/dev/null
 }
 
+tc_ensure_clsact() {
+	local dev="$1"
+	tc qdisc show dev "$dev" 2>/dev/null | grep -q clsact && return 0
+	tc qdisc add dev "$dev" clsact 2>/dev/null
+}
+
 storm_apply_port() {
 	local port="$1" enabled="$2" rate_kbps="$3"
 
@@ -180,6 +187,7 @@ storm_apply_port() {
 	[ -d "/sys/class/net/$port" ] || return 1
 
 	if security_has_storm_flower; then
+		tc_ensure_clsact "$port"
 		tc filter add dev "$port" ingress protocol all pref "$MS_TC_STORM_PREF" \
 			flower dst_mac ff:ff:ff:ff:ff:ff \
 			action police rate "${rate_kbps}kbit" burst 32k drop 2>/dev/null && return 0

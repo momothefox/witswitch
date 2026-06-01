@@ -8,7 +8,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-managed-switch
 PKG_VERSION:=1.0.0
-PKG_RELEASE:=17
+PKG_RELEASE:=18
 PKG_MAINTAINER:=witswitch contributors
 PKG_LICENSE:=GPL-2.0-or-later
 
@@ -21,7 +21,8 @@ LUCI_DESCRIPTION:=Switch-admin web interface for DSA switches on MediaTek \
 
 # Minimal build deps for SDK/CI; see BUILD.md for full runtime requirements on device.
 LUCI_DEPENDS:=+luci-base +rpcd +ethtool +ip-bridge +tc-full \
-	+kmod-sched-core +kmod-sched-act-police +kmod-sched-flower +kmod-nft-bridge
+	+kmod-sched-core +kmod-sched-act-police +kmod-sched-flower \
+	+kmod-nft-bridge +nftables-json
 
 LUCI_PKGARCH:=all
 
