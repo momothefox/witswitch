@@ -116,10 +116,11 @@ Goal: **complete switch control in-app** for software-managed features.
 - [x] Per-port rate limits (`tc`, UCI persisted) — rpcd only
 - [x] `init.d` to restore mirror/QoS/STP on boot
 
-### Phase 3 — Advanced (defer)
+### Phase 3 — Advanced (next)
 - 802.1X via hostapd
-- IGMP snooping, LLDP, SNMP
+- LLDP, SNMP
 - Hardware mirror / ASIC QoS (driver-specific)
+- Multi-device smoke tests (MT7621, filogic, IPQ40xx)
 - swconfig fallback for older boards
 
 ## UCI examples
@@ -161,14 +162,13 @@ config mirror 'mirror_lan1'
 
 ## Testing checklist
 
-- [ ] Fresh install on MT7621 device
-- [ ] Fresh install on IPQ806x device
-- [x] Fresh install on IPQ806x device (r14 verified)
-- [ ] Create VLAN, reboot, verify persistence
+- [x] Fresh install on IPQ806x device (r17 verified, full ubus matrix)
+- [x] Create VLAN, reboot, verify persistence (VLAN add/del OK; reboot: label, DHCP guard, IGMP, storm, STP)
 - [ ] Trunk port carries tagged VLANs to upstream switch
-- [ ] Mirror rule survives reboot
-- [ ] STP blocks loop when two ports connected
+- [x] Mirror rule survives apply cycle (tc ingress 49151)
+- [ ] STP blocks loop when two ports connected (needs physical loop cable)
 - [ ] LuCI apply does not lock out management IP
+- [ ] Fresh install on MT7621 device
 
 ## Build (OpenWrt SDK)
 
