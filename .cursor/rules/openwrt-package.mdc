@@ -10,7 +10,7 @@ alwaysApply: false
 
 Use standard LuCI feed structure under `luci-app-managed-switch/`:
 - Feed repo links at root; package lives in `luci-app-managed-switch/` subdirectory
-- `Makefile` — include `feeds/luci/luci.mk`, set `LUCI_DEPENDS`
+- `Makefile` — include `feeds/luci/luci.mk`, set `LUCI_DEPENDS` (minimal for SDK; runtime deps in BUILD.md)
 - `root/` — files installed to target rootfs
 - `root/usr/share/luci/menu.d/` — LuCI menu entries (preferred over Lua controller)
 - `htdocs/luci-static/resources/view/` — LuCI JS views
@@ -18,8 +18,8 @@ Use standard LuCI feed structure under `luci-app-managed-switch/`:
 ## Makefile
 
 - `LUCI_PKGARCH:=all` for LuCI apps
-- Dependencies: `+ip-bridge +tc +kmod-sched-core` (not `bridge-utils`, `rpcd-mod-uci`, or `kmod-sched-act-mirred`)
-- Target gate: `@(TARGET_mediatek||TARGET_ramips||TARGET_ipq40xx||TARGET_ipq806x||TARGET_qualcommax)`
+- Dependencies: build-time `+luci-base +rpcd +ethtool`; runtime `ip-bridge`, `tc`, `kmod-sched-core` (see BUILD.md)
+- CI: `scripts/sdk-build.sh` enables `CONFIG_PACKAGE_*` before SDK compile
 - Platform helpers: `/usr/share/witswitch/platform.sh`
 - Do not claim 802.1X in `LUCI_DESCRIPTION` until implemented
 

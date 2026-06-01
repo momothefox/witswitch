@@ -94,10 +94,14 @@ Expected `get_config` fields on a supported device:
 - `dsa_driver`: e.g. `mt7530` or `qca8k`
 - `target_supported`: `true`
 
-## Package dependencies (auto-selected)
+## Package dependencies
+
+**Build-time** (`LUCI_DEPENDS` in the Makefile): `luci-base`, `rpcd`, `ethtool`.
+
+**Runtime on the device** (install separately or include in your firmware image):
 
 - `ip-bridge` — `bridge vlan` for diagnostics
 - `tc`, `kmod-sched-core` — mirror/QoS (mirred is in sched-core)
-- `ip-bridge`, `ethtool` — bridge userspace tools and port stats
+- `ethtool` — port statistics
 
-The Makefile uses `@(TARGET_mediatek||TARGET_ramips||TARGET_ipq40xx||TARGET_ipq806x||TARGET_qualcommax)` so the package is **hidden on unrelated targets** (x86, ath79 swconfig, etc.).
+Target support is documented in the package description; use `menuconfig` on MT/IPQ DSA boards (not legacy swconfig targets).

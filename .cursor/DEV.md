@@ -10,7 +10,7 @@ OpenWrt LuCI package (`luci-app-managed-switch`) that turns DSA-based MT/IPQ dev
 | **Qualcomm IPQ** | `ipq40xx`, `ipq806x`, `qualcommax` | `qca8k` |
 
 - **OpenWrt**: 23.05+ / 24.10+ (DSA + bridge-vlan required)
-- **Package visibility**: Makefile restricts to `@(TARGET_mediatek||TARGET_ramips||TARGET_ipq40xx||TARGET_ipq806x||TARGET_qualcommax)`
+- **Package visibility**: Intended for MT/IPQ DSA targets (see package description); runtime deps documented in BUILD.md
 - **Out of scope (v1)**: legacy `swconfig` targets, 802.1X, ASIC QoS, LACP
 
 See [BUILD.md](../BUILD.md) for per-target `make menuconfig` examples.

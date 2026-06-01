@@ -8,18 +8,18 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-managed-switch
 PKG_VERSION:=1.0.0
-PKG_RELEASE:=4
+PKG_RELEASE:=5
 PKG_MAINTAINER:=witswitch contributors
 PKG_LICENSE:=GPL-2.0-or-later
 
 LUCI_TITLE:=Managed Switch (DSA)
-LUCI_DESCRIPTION:=Switch-admin web interface for DSA switches on MediaTek and \
-	Qualcomm IPQ platforms. VLAN management, port status, mirroring, STP, \
-	and software QoS. Requires kernel DSA (not swconfig).
+LUCI_DESCRIPTION:=Switch-admin web interface for DSA switches on MediaTek \
+	(ramips/mt7621, mediatek) and Qualcomm IPQ (ipq40xx, ipq806x, qualcommax) \
+	platforms. VLAN management, port status, mirroring, STP, and software QoS. \
+	Requires kernel DSA (not swconfig). Runtime: ip-bridge, tc, kmod-sched-core.
 
-# Only offer the package on OpenWrt targets that ship DSA switch drivers for MT/IPQ.
-LUCI_DEPENDS:=@(TARGET_mediatek||TARGET_ramips||TARGET_ipq40xx||TARGET_ipq806x||TARGET_qualcommax) \
-	+luci-base +rpcd +kmod-sched-core +ip-bridge +tc +ethtool
+# Minimal build deps for SDK/CI; see BUILD.md for full runtime requirements on device.
+LUCI_DEPENDS:=+luci-base +rpcd +ethtool
 
 LUCI_PKGARCH:=all
 

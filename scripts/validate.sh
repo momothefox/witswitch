@@ -42,7 +42,9 @@ test -f luci-app-managed-switch/Makefile
 test -f luci-app-managed-switch/root/usr/libexec/rpcd/managed-switch
 test -f luci-app-managed-switch/htdocs/luci-static/resources/view/network/managed_switch.js
 grep -q 'luci-app-managed-switch' luci-app-managed-switch/Makefile
-grep -q 'TARGET_mediatek' luci-app-managed-switch/Makefile
+grep -q '+luci-base' luci-app-managed-switch/Makefile
+sh -n scripts/sdk-build.sh
+sh -n scripts/sdk-entrypoint.sh
 
 echo "==> rpcd list schema"
 if [ -f /usr/share/libubox/jshn.sh ] && command -v jq >/dev/null 2>&1; then
