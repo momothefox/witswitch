@@ -195,6 +195,7 @@ return view.extend({
 				E('span', {}, [ 'VLAN ' + vid + ' ' ]),
 				E('button', {
 					'class': 'btn cbi-button cbi-button-remove',
+					'type': 'button',
 					'title': _('Remove VLAN'),
 					'click': ui.createHandlerFn(self, self.handleRemoveVlan, vid)
 				}, [ '\u00d7' ])
@@ -248,6 +249,7 @@ return view.extend({
 					' ',
 					E('button', {
 						'class': 'btn cbi-button-action',
+						'type': 'button',
 						'click': ui.createHandlerFn(self, self.handleAddVlan)
 					}, [ _('Add VLAN') ])
 				])
@@ -304,10 +306,64 @@ return view.extend({
 
 	handleRemoveVlan: function(ev, vid) {
 		ev.preventDefault();
-		this.collectMatrixFromDom();
-		this.data.matrix.vids = this.data.matrix.vids.filter(function(v) { return v !== vid; });
-		delete this.data.matrix.cells[vid];
-		this.rerenderVlanMatrix();
+		ev.stopPropagation();
+
+		var self = this;
+		var bridge = this.data.config.bridge || 'br-lan';
+		var wasOrig = this.data.origVids.indexOf(String(vid)) !== -1;
+
+		var doRemove = function() {
+			self.collectMatrixFromDom();
+			self.data.matrix.vids = self.data.matrix.vids.filter(function(v) {
+				return String(v) !== String(vid);
+			});
+			delete self.data.matrix.cells[vid];
+			self.data.origVids = self.data.origVids.filter(function(v) {
+				return String(v) !== String(vid);
+			});
+			self.rerenderVlanMatrix();
+		};
+
+		if (!wasOrig) {
+			doRemove();
+			return;
+		}
+
+		return new Promise(function(resolve, reject) {
+			ui.showModal(_('Remove VLAN %s').format(vid), [
+				E('p', {}, [_('Delete this VLAN from UCI and reload the network?')]),
+				E('div', { 'class': 'right' }, [
+					E('button', {
+						'class': 'btn',
+						'type': 'button',
+						'click': function() {
+							ui.hideModal();
+							reject(new Error('cancelled'));
+						}
+					}, [ _('Cancel') ]),
+					' ',
+					E('button', {
+						'class': 'btn cbi-button-action important',
+						'type': 'button',
+						'click': function() {
+							ui.hideModal();
+							resolve();
+						}
+					}, [ _('Delete') ])
+				])
+			]);
+		}).then(function() {
+			return callVlanDel({ bridge: bridge, vid: Number(vid) });
+		}).then(function() {
+			doRemove();
+			if (self.data.bridges[bridge])
+				self.data.bridges[bridge].vlan_filtering = false;
+			ui.addNotification(null, E('p', {}, _('VLAN %s removed.').format(vid)), 'info');
+		}).catch(function(err) {
+			if (err && err.message === 'cancelled')
+				return;
+			ui.addNotification(null, E('p', {}, _('Failed to remove VLAN %s: %s').format(vid, err)), 'danger');
+		});
 	},
 
 	rerenderVlanMatrix: function() {
@@ -414,7 +470,7 @@ return view.extend({
 
 		return callSetConfig({
 			bridge: bridge,
-			mgmt_vlan: mgmt ? Number(mgmt) : ''
+			mgmt_vlan: mgmt ? Number(mgmt) : undefined
 		});
 	},
 

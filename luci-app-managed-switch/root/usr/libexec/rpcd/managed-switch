@@ -79,6 +79,22 @@ find_bridge_vlan_section() {
 	return 1
 }
 
+bridge_has_vlans() {
+	local bridge="$1" section dev
+	for section in $(uci -X show network 2>/dev/null | sed -n 's/^network\.\([^.=]*\)=bridge-vlan$/\1/p'); do
+		dev=$(uci -q get network.$section.device 2>/dev/null)
+		[ "$dev" = "$bridge" ] && return 0
+	done
+	return 1
+}
+
+maybe_disable_vlan_filtering() {
+	local bridge="$1" section
+	bridge_has_vlans "$bridge" && return 0
+	section=$(find_device_section "$bridge") || return 0
+	uci set "network.${section}.vlan_filtering=0"
+}
+
 ensure_bridge_device() {
 	local bridge="$1" section port
 	section=$(find_device_section "$bridge")
@@ -217,7 +233,7 @@ cmd_bridges_list() {
 }
 
 cmd_vlan_list() {
-	local filter section device vid spec port mode line tmp
+	local filter section device vid spec port mode ports
 	local input='{}'
 
 	read -r input || input='{}'
@@ -240,17 +256,13 @@ cmd_vlan_list() {
 		json_add_int "vid" "$vid"
 		json_add_object "ports"
 
-		tmp=$(mktemp)
-		uci -q show network.$section 2>/dev/null | grep '\.ports=' > "$tmp"
-		while IFS= read -r line; do
-			spec=${line#*=}
-			spec=${spec#\'}; spec=${spec%\'}
+		ports=$(uci -q get "network.${section}.ports" 2>/dev/null) || ports=
+		for spec in $ports; do
 			port=${spec%%:*}
 			mode=${spec#*:}
 			[ -n "$port" ] || continue
 			json_add_string "$port" "$mode"
-		done < "$tmp"
-		rm -f "$tmp"
+		done
 
 		json_close_object
 		json_close_object
@@ -396,6 +408,7 @@ cmd_vlan_del() {
 
 	section=$(find_bridge_vlan_section "$bridge" "$vid")
 	[ -n "$section" ] && uci -q delete network.$section
+	maybe_disable_vlan_filtering "$bridge"
 	uci commit network
 	network_reload
 	echo '{"result":"ok"}'
