@@ -96,17 +96,17 @@ else
 		endgroup
 
 		group "make package/$PKG/check"
+		set +e
 		make \
 			BUILD_LOG="$BUILD_LOG" \
 			IGNORE_ERRORS="$IGNORE_ERRORS" \
-			"package/$PKG/check" V=s 2>&1 | \
-				tee logtmp
+			"package/$PKG/check" V=s 2>&1 | tee logtmp
+		RET=$?
+		set -e
 		endgroup
 
-		RET=${PIPESTATUS[0]}
-
 		if [ "$RET" -ne 0 ]; then
-			echo_red   "=> Package check failed: $RET)"
+			echo "=> Package check failed: $RET"
 			exit "$RET"
 		fi
 
