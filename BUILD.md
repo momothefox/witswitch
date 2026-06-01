@@ -73,14 +73,15 @@ IPK files land under:
 bin/packages/<arch>/luci/luci-app-managed-switch_*.ipk
 ```
 
-Install on device (install dependencies first):
+Install on device (dependencies install automatically):
 
 ```bash
 opkg update
-opkg install ethtool
 opkg install luci-app-managed-switch_*.ipk
 /etc/init.d/rpcd restart
 ```
+
+When building firmware, enable **LuCI → Applications → luci-app-managed-switch** in `menuconfig`; all runtime packages listed below are selected automatically via `LUCI_DEPENDS`.
 
 ## Runtime verification
 
@@ -98,12 +99,22 @@ Expected `get_config` fields on a supported device:
 
 ## Package dependencies
 
-**Build-time** (`LUCI_DEPENDS` in the Makefile): `luci-base`, `rpcd`, `ethtool`.
+All runtime packages are declared in `LUCI_DEPENDS` (`luci-app-managed-switch/Makefile`). They are **auto-installed with opkg** and **auto-selected in menuconfig** when you enable this app.
 
-**Runtime on the device** (install separately or include in your firmware image):
+| Package | Purpose |
+|---------|---------|
+| `luci-base` | LuCI framework |
+| `rpcd` | ubus / rpcd plugin host |
+| `ethtool` | Port link modes and statistics |
+| `ip-bridge` | `bridge(8)` VLAN utilities |
+| `tc-full` | Traffic control (`tc`) |
+| `kmod-sched-core` | clsact, matchall, mirred, HTB qdiscs |
+| `kmod-sched-act-police` | QoS and storm rate limiting |
+| `kmod-sched-flower` | Broadcast storm MAC classifier |
+| `kmod-nft-bridge` | nftables bridge table (DHCP guard) |
+| `nftables-json` | `nft` userspace |
+| `ebtables-legacy` | DHCP guard fallback (no nft bridge) |
 
-- `ip-bridge` — `bridge vlan` for diagnostics
-- `tc`, `kmod-sched-core` — mirror/QoS (mirred is in sched-core)
-- `ethtool` — port statistics
+Transitive deps (e.g. `kmod-nft-core` via `nftables-json`, `libmnl` via `tc-full`) are pulled in by opkg automatically.
 
 Target support is documented in the package description; use `menuconfig` on MT/IPQ DSA boards (not legacy swconfig targets).

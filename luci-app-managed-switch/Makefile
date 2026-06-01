@@ -8,7 +8,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-managed-switch
 PKG_VERSION:=1.0.0
-PKG_RELEASE:=18
+PKG_RELEASE:=19
 PKG_MAINTAINER:=witswitch contributors
 PKG_LICENSE:=GPL-2.0-or-later
 
@@ -17,12 +17,31 @@ LUCI_DESCRIPTION:=Switch-admin web interface for DSA switches on MediaTek \
 	(ramips/mt7621, mediatek) and Qualcomm IPQ (ipq40xx, ipq806x, qualcommax) \
 	platforms. VLAN management, port status, mirroring, STP, software QoS, \
 	DHCP guard, IGMP snooping, and broadcast storm control. \
-	Requires kernel DSA (not swconfig). Runtime: ip-bridge, tc, kmod-sched-core.
+	Requires kernel DSA (not swconfig).
 
-# Minimal build deps for SDK/CI; see BUILD.md for full runtime requirements on device.
-LUCI_DEPENDS:=+luci-base +rpcd +ethtool +ip-bridge +tc-full \
-	+kmod-sched-core +kmod-sched-act-police +kmod-sched-flower \
-	+kmod-nft-bridge +nftables-json
+# All runtime dependencies — auto-selected in menuconfig and installed by opkg.
+#  luci-base, rpcd          LuCI + ubus backend
+#  ethtool                  link modes / port stats
+#  ip-bridge                bridge(8) VLAN tools
+#  tc-full                  tc (mirror, QoS, storm); pulls kmod-sched-core
+#  kmod-sched-core          clsact, matchall, mirred, HTB (explicit for menuconfig)
+#  kmod-sched-act-police    QoS / storm rate limits
+#  kmod-sched-flower        broadcast storm classifier
+#  kmod-nft-bridge          DHCP guard (nftables bridge family)
+#  nftables-json            nft userspace (required with kmod-nft-bridge)
+#  ebtables-legacy          DHCP guard fallback when nft bridge is unavailable
+LUCI_DEPENDS:= \
+	+luci-base \
+	+rpcd \
+	+ethtool \
+	+ip-bridge \
+	+tc-full \
+	+kmod-sched-core \
+	+kmod-sched-act-police \
+	+kmod-sched-flower \
+	+kmod-nft-bridge \
+	+nftables-json \
+	+ebtables-legacy
 
 LUCI_PKGARCH:=all
 

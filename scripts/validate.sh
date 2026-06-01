@@ -43,7 +43,9 @@ test -f luci-app-managed-switch/Makefile
 test -f luci-app-managed-switch/root/usr/libexec/rpcd/managed-switch
 test -f luci-app-managed-switch/htdocs/luci-static/resources/view/network/managed_switch.js
 grep -q 'luci-app-managed-switch' luci-app-managed-switch/Makefile
-grep -q '+luci-base' luci-app-managed-switch/Makefile
+grep -q '+nftables-json' luci-app-managed-switch/Makefile
+grep -q '+ebtables-legacy' luci-app-managed-switch/Makefile
+grep -q '+kmod-sched-flower' luci-app-managed-switch/Makefile
 sh -n scripts/sdk-build.sh
 sh -n scripts/sdk-entrypoint.sh
 

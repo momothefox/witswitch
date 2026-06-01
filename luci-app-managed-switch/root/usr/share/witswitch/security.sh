@@ -21,6 +21,8 @@ security_ebtables_cmd() {
 		echo ebtables
 	elif command -v ebtables-legacy >/dev/null 2>&1; then
 		echo ebtables-legacy
+	elif command -v ebtables-nft >/dev/null 2>&1; then
+		echo ebtables-nft
 	fi
 }
 
