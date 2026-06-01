@@ -11,8 +11,7 @@ env:
   OPENWRT_RELEASE: 24.10.2
   FEEDNAME: witswitch
   PACKAGES: luci-app-managed-switch
-  # LuCI feed required for luci.mk and luci-base dependency
-  EXTRA_FEEDS: src-git|luci|https://github.com/openwrt/luci.git^openwrt-24.10
+  # Do not set EXTRA_FEEDS for luci — the OpenWrt 24.10 SDK feeds.conf.default already includes it.
 
 jobs:
   validate:
@@ -55,7 +54,6 @@ jobs:
           ARCH: ${{ matrix.sdk }}
           FEEDNAME: ${{ env.FEEDNAME }}
           PACKAGES: ${{ env.PACKAGES }}
-          EXTRA_FEEDS: ${{ env.EXTRA_FEEDS }}
           V: s
 
       - name: Collect IPK artifacts
