@@ -122,6 +122,13 @@ var callIsolationSet = rpc.declare({
 	reject: true
 });
 
+var callPortAdminSet = rpc.declare({
+	object: 'managed-switch',
+	method: 'port_admin_set',
+	params: ['port', 'admin_up'],
+	reject: true
+});
+
 function vlanHasMembers(matrix, vid) {
 	var modes = matrix.cells[vid] || {};
 	for (var port in modes) {
@@ -340,6 +347,104 @@ return view.extend({
 		});
 	},
 
+	renderPortControlSection: function(data) {
+		var self = this;
+		var ports = data.switchPorts || [];
+		var portList = data.ports || {};
+		var rows = ports.map(function(name) {
+			var p = portList[name] || {};
+			var modes = p.link_modes || '\u2014';
+			return E('tr', { 'class': 'tr' }, [
+				E('td', { 'class': 'td' }, [ E('strong', {}, [ name ]) ]),
+				E('td', { 'class': 'td' }, [
+					E('input', {
+						'type': 'checkbox',
+						'class': 'port-admin-input',
+						'data-port': name,
+						'checked': p.admin_up !== false ? 'checked' : null
+					})
+				]),
+				E('td', { 'class': 'td' }, [ modes ])
+			]);
+		});
+
+		if (!rows.length)
+			rows.push(E('tr', { 'class': 'tr' }, [
+				E('td', { 'class': 'td', 'colspan': '3' }, [_('No switch ports available')])
+			]));
+
+		return E('div', { 'id': 'port-control-wrap' }, [
+			E('p', { 'class': 'cbi-section-desc' }, [
+				_('Admin up/down via ip link. Supported link modes from ethtool (read-only).')
+			]),
+			E('table', { 'class': 'table', 'id': 'port-control-table' }, [
+				E('tr', { 'class': 'tr table-titles' }, [
+					E('th', { 'class': 'th' }, [_('Port')]),
+					E('th', { 'class': 'th' }, [_('Admin up')]),
+					E('th', { 'class': 'th' }, [_('Supported modes')])
+				])
+			].concat(rows)),
+			E('div', { 'class': 'cbi-page-actions' }, [
+				E('button', {
+					'class': 'btn cbi-button-action',
+					'type': 'button',
+					'click': ui.createHandlerFn(self, self.handlePortAdminApply)
+				}, [ _('Apply port admin') ])
+			])
+		]);
+	},
+
+	handlePortAdminApply: function(ev) {
+		if (ev)
+			ev.preventDefault();
+
+		var self = this;
+		var inputs = document.querySelectorAll('.port-admin-input');
+		var chain = Promise.resolve();
+		var count = 0;
+
+		inputs.forEach(function(input) {
+			var port = input.getAttribute('data-port');
+			if (!port)
+				return;
+
+			if (!input.checked && port === 'wan' &&
+			    !confirm(_('Bring WAN port admin down? This may disconnect access to the router.')))
+				return;
+
+			count++;
+			chain = chain.then(function(p, up) {
+				return callPortAdminSet(p, up);
+			}.bind(null, port, !!input.checked));
+		});
+
+		if (!count) {
+			ui.addNotification(null, E('p', {}, _('No port changes to apply.')), 'warning');
+			return;
+		}
+
+		return chain.then(function() {
+			return callPortStatus();
+		}).then(function(res) {
+			self.data.ports = res.ports || {};
+			var wrap = document.querySelector('#port-control-wrap');
+			if (wrap) {
+				var parent = wrap.parentNode;
+				parent.replaceChild(self.renderPortControlSection(self.data), wrap);
+			}
+			var table = document.querySelector('#port-status-table');
+			if (table) {
+				var rows = self.renderPortRows(self.data.ports);
+				while (table.rows.length > 1)
+					table.deleteRow(1);
+				rows.forEach(function(row) { table.appendChild(row); });
+			}
+			ui.addNotification(null, E('p', {}, _('Port admin state applied.')), 'info');
+		}).catch(function(err) {
+			ui.addNotification(null, E('p', {}, _('Port admin failed: %s').format(err)), 'danger');
+		});
+	},
+
 	renderPortRows: function(ports) {
 		var rows = [];
 
@@ -350,8 +455,13 @@ return view.extend({
 				E('td', { 'class': 'td' }, [ p.label || '\u2014' ]),
 				E('td', { 'class': 'td' }, [
 					E('span', {
+						'class': p.admin_up === false ? 'label' : 'label success'
+					}, [ p.admin_up === false ? _('Down') : _('Up') ])
+				]),
+				E('td', { 'class': 'td' }, [
+					E('span', {
 						'class': p.link ? 'label success' : 'label'
-					}, [ p.link ? _('Up') : _('Down') ])
+					}, [ p.link ? _('Linked') : _('No link') ])
 				]),
 				E('td', { 'class': 'td' }, [ formatSpeed(p.speed) ]),
 				E('td', { 'class': 'td' }, [ p.duplex || '\u2014' ]),
@@ -362,7 +472,7 @@ return view.extend({
 
 		if (!rows.length)
 			rows.push(E('tr', { 'class': 'tr' }, [
-				E('td', { 'class': 'td', 'colspan': '7' }, [_('No DSA switch ports detected')])
+				E('td', { 'class': 'td', 'colspan': '8' }, [_('No DSA switch ports detected')])
 			]));
 
 		return rows;
@@ -373,6 +483,7 @@ return view.extend({
 			E('tr', { 'class': 'tr table-titles' }, [
 				E('th', { 'class': 'th' }, [_('Port')]),
 				E('th', { 'class': 'th' }, [_('Label')]),
+				E('th', { 'class': 'th' }, [_('Admin')]),
 				E('th', { 'class': 'th' }, [_('Link')]),
 				E('th', { 'class': 'th' }, [_('Speed')]),
 				E('th', { 'class': 'th' }, [_('Duplex')]),
@@ -1416,6 +1527,13 @@ return view.extend({
 				E('h3', {}, [_('Port Labels')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderPortLabelsSection(data)
+				])
+			]),
+
+			E('div', { 'class': 'cbi-section' }, [
+				E('h3', {}, [_('Port Control')]),
+				E('div', { 'class': 'cbi-section-node' }, [
+					this.renderPortControlSection(data)
 				])
 			]),
 

@@ -39,6 +39,7 @@
 					"mirror_del",
 					"port_label_set",
 					"isolation_set",
+					"port_admin_set",
 					"stp_set",
 					"qos_set",
 					"qos_del",

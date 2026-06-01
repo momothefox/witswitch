@@ -33,22 +33,24 @@ is_dsa_port() {
 get_ports() {
 	local port bridge dev
 
-	for dev in /sys/class/net/*/; do
-		port=$(basename "$dev")
-		case "$port" in
-			lo|br-*|wlan*|sit*|ip6*|teql*|ifb*|gre*|tunl*|erspan*|gretap*) continue ;;
-		esac
-		is_dsa_port "$port" && echo "$port"
-	done
-
-	bridge=$(default_bridge)
-	if [ -n "$bridge" ] && [ -d "/sys/class/net/$bridge/brif" ]; then
-		for port in /sys/class/net/$bridge/brif/*; do
-			[ -d "$port" ] || continue
-			port=$(basename "$port")
+	{
+		for dev in /sys/class/net/*/; do
+			port=$(basename "$dev")
+			case "$port" in
+				lo|br-*|wlan*|sit*|ip6*|teql*|ifb*|gre*|tunl*|erspan*|gretap*) continue ;;
+			esac
 			is_dsa_port "$port" && echo "$port"
 		done
-	fi | sort -u
+
+		bridge=$(default_bridge)
+		if [ -n "$bridge" ] && [ -d "/sys/class/net/$bridge/brif" ]; then
+			for port in /sys/class/net/$bridge/brif/*; do
+				[ -d "$port" ] || continue
+				port=$(basename "$port")
+				is_dsa_port "$port" && echo "$port"
+			done
+		fi
+	} | sort -u
 }
 
 port_label() {
@@ -118,6 +120,40 @@ ensure_bridge_device() {
 	fi
 }
 
+port_admin_up() {
+	local port="$1" flags
+	flags=$(ip link show dev "$port" 2>/dev/null | sed -n 's/.*<\([^>]*\)>.*/\1/p')
+	echo "$flags" | grep -qE '(^|,)UP($|,)'
+}
+
+port_link_modes() {
+	local port="$1" modes=""
+	[ -x /usr/sbin/ethtool ] || [ -x /sbin/ethtool ] || return 0
+	modes=$(ethtool "$port" 2>/dev/null | awk '
+		/Supported link modes:/ {
+			sub(/.*Supported link modes:[ \t]*/, "")
+			out = $0
+			cont = 1
+			next
+		}
+		cont {
+			if (/^[\t ]+[A-Za-z].*:/) { exit }
+			if (/^[\t ]/) {
+				gsub(/^[\t ]+/, "")
+				out = out " " $0
+				next
+			}
+			exit
+		}
+		END {
+			gsub(/  +/, " ", out)
+			gsub(/^ +| +$/, "", out)
+			print out
+		}
+	')
+	echo "$modes"
+}
+
 # ─── method schemas ─────────────────────────────────────────────────────────
 
 cmd_list() {
@@ -139,6 +175,7 @@ cmd_list() {
   "port_label_set": { "port": "String", "label": "String" },
   "isolation_list": { "bridge": "String" },
   "isolation_set": { "bridge": "String", "port": "String", "isolated": "Boolean" },
+  "port_admin_set": { "port": "String", "admin_up": "Boolean" },
   "mirror_set": { "source": "String", "dest": "String", "direction": "String" },
   "mirror_del": { "source": "String" },
   "mirror_list": {},
@@ -182,7 +219,7 @@ cmd_port_list() {
 }
 
 cmd_port_status() {
-	local port carrier speed duplex rx_bytes tx_bytes operstate
+	local port carrier speed duplex rx_bytes tx_bytes operstate admin_up modes
 	json_init
 	json_add_object "ports"
 	for port in $(get_ports); do
@@ -200,14 +237,23 @@ cmd_port_status() {
 		[ -f "/sys/class/net/$port/statistics/rx_bytes" ] && rx_bytes=$(cat "/sys/class/net/$port/statistics/rx_bytes" 2>/dev/null || echo 0)
 		[ -f "/sys/class/net/$port/statistics/tx_bytes" ] && tx_bytes=$(cat "/sys/class/net/$port/statistics/tx_bytes" 2>/dev/null || echo 0)
 
+		if port_admin_up "$port"; then
+			admin_up=1
+		else
+			admin_up=0
+		fi
+		modes=$(port_link_modes "$port")
+
 		json_add_object "$port"
 		json_add_string "state" "$operstate"
 		json_add_boolean "link" "$carrier"
+		json_add_boolean "admin_up" "$admin_up"
 		json_add_string "speed" "$speed"
 		json_add_string "duplex" "$duplex"
 		json_add_int "rx_bytes" "$rx_bytes"
 		json_add_int "tx_bytes" "$tx_bytes"
 		json_add_string "label" "$(port_label "$port")"
+		json_add_string "link_modes" "$modes"
 		json_close_object
 	done
 	json_close_object
@@ -452,6 +498,49 @@ cmd_port_label_set() {
 	echo '{"result":"ok"}'
 }
 
+cmd_port_admin_set() {
+	local port admin_up section val
+	json_load "$(cat)"
+	json_get_var port port
+	json_get_var admin_up admin_up
+
+	[ -z "$port" ] && json_error "port required"
+	[ -d "/sys/class/net/$port" ] || json_error "port not found"
+
+	if [ "$admin_up" = "true" ] || [ "$admin_up" = "1" ]; then
+		ip link set dev "$port" up 2>/dev/null || json_error "failed to bring port up"
+		val=1
+	else
+		ip link set dev "$port" down 2>/dev/null || json_error "failed to bring port down"
+		val=0
+	fi
+
+	section="admin_${port}"
+	uci -q delete managed-switch.$section 2>/dev/null
+	if [ "$val" = "0" ]; then
+		uci set managed-switch.$section='port_admin'
+		uci set managed-switch.$section.port="$port"
+		uci set managed-switch.$section.admin_up='0'
+	fi
+	uci commit managed-switch
+	echo '{"result":"ok"}'
+}
+
+apply_port_admin() {
+	local section port admin_up
+	for section in $(uci -X show managed-switch 2>/dev/null | sed -n 's/^managed-switch\.\([^.=]*\)=port_admin$/\1/p'); do
+		port=$(uci -q get managed-switch.$section.port 2>/dev/null)
+		admin_up=$(uci -q get managed-switch.$section.admin_up 2>/dev/null)
+		[ -n "$port" ] || continue
+		[ -d "/sys/class/net/$port" ] || continue
+		if [ "$admin_up" = "0" ]; then
+			ip link set dev "$port" down 2>/dev/null
+		else
+			ip link set dev "$port" up 2>/dev/null
+		fi
+	done
+}
+
 bridge_port_isolated_path() {
 	local bridge="$1" port="$2"
 	echo "/sys/class/net/${bridge}/brif/${port}/isolated"
@@ -670,6 +759,7 @@ cmd_apply() {
 	apply_qos
 	apply_mirror
 	apply_isolation
+	apply_port_admin
 	apply_stp
 	echo '{"result":"ok"}'
 }
@@ -812,6 +902,7 @@ case "$1" in
 			port_label_set) cmd_port_label_set ;;
 			isolation_list) cmd_isolation_list ;;
 			isolation_set)  cmd_isolation_set ;;
+			port_admin_set) cmd_port_admin_set ;;
 			mirror_list)   cmd_mirror_list ;;
 			mirror_set)    cmd_mirror_set ;;
 			mirror_del)    cmd_mirror_del ;;

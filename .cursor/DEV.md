@@ -13,12 +13,12 @@ OpenWrt LuCI package (`luci-app-managed-switch`) that turns DSA-based MT/IPQ dev
 | VLAN filtering enable/disable | ✅ | ✅ | auto with last VLAN add/remove |
 | Management VLAN (warn only) | ✅ | ✅ | does not move router IP |
 | Port labels | partial (UCI) | ✅ | Port Labels section |
-| Port admin up/down | ❌ | ❌ | Phase 2 |
+| Port admin up/down | ✅ | ✅ | ip link + UCI persist |
 | Port isolation | ✅ | ✅ | bridge `isolated` per port |
 | STP / bridge timers | ✅ | ✅ | STP section |
 | Port mirroring (SPAN) | ✅ | ✅ | Mirroring section |
 | Per-port rate limits | ✅ | ✅ | QoS section |
-| ethtool stats / link modes | ❌ | ❌ | Phase 2 (dep: ethtool) |
+| ethtool link modes | ✅ | ✅ | shown in Port Control |
 | Storm control | ❌ | ❌ | driver-dependent — Phase 3 |
 | IGMP snooping | ❌ | ❌ | Phase 3 |
 | 802.1X / LLDP / SNMP | ❌ | ❌ | Phase 3 |
@@ -151,6 +151,11 @@ config mirror 'mirror_lan1'
     option dest 'lan4'
     option direction 'both'
 ```
+
+## Device validation strategy
+
+- **Primary dev device:** IPQ806x (`192.168.1.45`) — all Phase 1–2 features validated here first
+- **Later:** MT7621 / filogic / IPQ40xx smoke tests before calling multi-platform support done
 
 ## Testing checklist
 
