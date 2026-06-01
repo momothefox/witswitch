@@ -62,6 +62,10 @@ jobs:
           PACKAGES: ${{ env.PACKAGES }}
           V: s
 
+      - name: Restore workspace ownership
+        if: always()
+        run: sudo chown -R --reference="$GITHUB_WORKSPACE/.." "$GITHUB_WORKSPACE"
+
       - name: Collect IPK artifacts
         run: |
           mkdir -p dist

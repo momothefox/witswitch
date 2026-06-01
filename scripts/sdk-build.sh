@@ -9,14 +9,19 @@ CONTAINER="${CONTAINER:-ghcr.io/openwrt/sdk}"
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 IMAGE="witswitch-sdk:ci"
 
+restore_workspace_ownership() {
+	sudo chown -R --reference="$(dirname "$ROOT")" "$ROOT" 2>/dev/null || \
+		sudo chown -R "$(id -u):$(id -g)" "$ROOT"
+}
+
 # SDK container runs as uid 1000 (same as upstream gh-action-sdk).
 sudo chown -R 1000:1000 "$ROOT"
+trap restore_workspace_ownership EXIT
 
-# COPY beats bind-mounting entrypoint.sh (avoids Docker file-mount pitfalls on CI).
+# COPY --chmod avoids RUN chmod (SDK image runs non-root and forbids chmod in build).
 docker build -t "$IMAGE" -f - "$ROOT" <<EOF
 FROM ${CONTAINER}:${ARCH}
-COPY scripts/sdk-entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+COPY --chmod=755 scripts/sdk-entrypoint.sh /entrypoint.sh
 ENTRYPOINT ["/entrypoint.sh"]
 EOF
 
@@ -28,8 +33,6 @@ docker run --rm \
 	-e V="${V:-}" \
 	-e BUILD_LOG="${BUILD_LOG:-1}" \
 	"$IMAGE"
-
-sudo chown -R "$(id -u):$(id -g)" "$ROOT"
 
 if ! find "$ROOT/bin/packages" -name 'luci-app-managed-switch*.ipk' 2>/dev/null | grep -q .; then
 	echo "SDK build finished but no luci-app-managed-switch IPK was produced"
