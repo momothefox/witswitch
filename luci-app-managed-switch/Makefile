@@ -8,7 +8,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-managed-switch
 PKG_VERSION:=1.0.0
-PKG_RELEASE:=3
+PKG_RELEASE:=4
 PKG_MAINTAINER:=witswitch contributors
 PKG_LICENSE:=GPL-2.0-or-later
 
@@ -31,3 +31,5 @@ else ifneq ($(wildcard $(CURDIR)/../../luci.mk),)
 else
   $(error luci.mk not found — run: ./scripts/feeds update luci)
 endif
+
+# call BuildPackage — luci.mk registers the package; comment required for feeds scan.mk
