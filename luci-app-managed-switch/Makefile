@@ -8,7 +8,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-managed-switch
 PKG_VERSION:=1.0.0
-PKG_RELEASE:=2
+PKG_RELEASE:=3
 PKG_MAINTAINER:=witswitch contributors
 PKG_LICENSE:=GPL-2.0-or-later
 
@@ -18,11 +18,8 @@ LUCI_DESCRIPTION:=Switch-admin web interface for DSA switches on MediaTek and \
 	and software QoS. Requires kernel DSA (not swconfig).
 
 # Only offer the package on OpenWrt targets that ship DSA switch drivers for MT/IPQ.
-WITSWITCH_TARGET_DEPENDS:=@(TARGET_mediatek||TARGET_ramips||TARGET_ipq40xx||TARGET_ipq806x||TARGET_qualcommax)
-
-LUCI_DEPENDS:=+luci-base +rpcd +kmod-bridge +kmod-sched-core \
-	+ip-bridge +tc +ethtool \
-	$(WITSWITCH_TARGET_DEPENDS)
+LUCI_DEPENDS:=@(TARGET_mediatek||TARGET_ramips||TARGET_ipq40xx||TARGET_ipq806x||TARGET_qualcommax) \
+	+luci-base +rpcd +kmod-sched-core +ip-bridge +tc +ethtool
 
 LUCI_PKGARCH:=all
 
@@ -34,6 +31,3 @@ else ifneq ($(wildcard $(CURDIR)/../../luci.mk),)
 else
   $(error luci.mk not found — run: ./scripts/feeds update luci)
 endif
-
-# call BuildPackage - OpenWrt buildroot recipe
-$(eval $(call BuildPackage,$(PKG_NAME)))
