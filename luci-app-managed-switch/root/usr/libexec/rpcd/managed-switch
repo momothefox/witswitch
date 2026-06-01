@@ -136,6 +136,7 @@ cmd_list() {
   "bridges_list": {},
   "get_config": {},
   "set_config": { "bridge": "String", "mgmt_vlan": "Integer" },
+  "port_label_set": { "port": "String", "label": "String" },
   "mirror_set": { "source": "String", "dest": "String", "direction": "String" },
   "mirror_del": { "source": "String" },
   "mirror_list": {},
@@ -428,6 +429,77 @@ cmd_set_config() {
 	echo '{"result":"ok"}'
 }
 
+cmd_port_label_set() {
+	local port label section
+	json_load "$(cat)"
+	json_get_var port port
+	json_get_var label label
+
+	[ -z "$port" ] && json_error "port required"
+
+	section="port_${port}"
+	if [ -z "$label" ]; then
+		uci -q delete managed-switch.$section 2>/dev/null
+	else
+		uci -q delete managed-switch.$section 2>/dev/null
+		uci set managed-switch.$section='port'
+		uci set managed-switch.$section.name="$port"
+		uci set managed-switch.$section.label="$label"
+	fi
+	uci commit managed-switch
+	echo '{"result":"ok"}'
+}
+
+MS_TC_MIRROR_PREF=49151
+MS_TC_QOS_PREF=49152
+
+tc_ensure_htb_root() {
+	local dev="$1"
+	tc qdisc replace dev "$dev" root handle 1: htb default 10 2>/dev/null
+}
+
+port_has_qos_egress() {
+	local port="$1" section rate
+	for section in $(uci -X show managed-switch 2>/dev/null | sed -n 's/^managed-switch\.\([^.=]*\)=qos$/\1/p'); do
+		[ "$(uci -q get managed-switch.$section.port 2>/dev/null)" = "$port" ] || continue
+		rate=$(uci -q get managed-switch.$section.rate_egress 2>/dev/null)
+		[ -n "$rate" ] && [ "$rate" -gt 0 ] 2>/dev/null && return 0
+	done
+	return 1
+}
+
+port_has_mirror_egress() {
+	local port="$1" section dir
+	for section in $(uci -X show managed-switch 2>/dev/null | sed -n 's/^managed-switch\.\([^.=]*\)=mirror$/\1/p'); do
+		[ "$(uci -q get managed-switch.$section.source 2>/dev/null)" = "$port" ] || continue
+		dir=$(uci -q get managed-switch.$section.direction 2>/dev/null)
+		case "$dir" in
+			""|both|egress) return 0 ;;
+		esac
+	done
+	return 1
+}
+
+tc_reset_egress_root() {
+	local dev="$1"
+	port_has_qos_egress "$dev" && return 0
+	port_has_mirror_egress "$dev" && return 0
+	tc qdisc replace dev "$dev" root noqueue 2>/dev/null
+}
+
+tc_clear_mirror() {
+	local dev="$1"
+	tc filter del dev "$dev" ingress pref "$MS_TC_MIRROR_PREF" 2>/dev/null
+	tc filter del dev "$dev" parent 1: pref "$MS_TC_MIRROR_PREF" 2>/dev/null
+}
+
+tc_clear_qos() {
+	local dev="$1"
+	tc filter del dev "$dev" ingress pref "$MS_TC_QOS_PREF" 2>/dev/null
+	tc filter del dev "$dev" parent 1: pref "$MS_TC_QOS_PREF" 2>/dev/null
+	tc class del dev "$dev" classid 1:10 2>/dev/null
+}
+
 apply_mirror() {
 	local section source dest direction
 	for section in $(uci -X show managed-switch 2>/dev/null | sed -n 's/^managed-switch\.\([^.=]*\)=mirror$/\1/p'); do
@@ -435,21 +507,25 @@ apply_mirror() {
 		dest=$(uci -q get managed-switch.$section.dest 2>/dev/null)
 		direction=$(uci -q get managed-switch.$section.direction 2>/dev/null)
 		[ -n "$source" ] && [ -n "$dest" ] || continue
+		[ -d "/sys/class/net/$source" ] || continue
 		[ -z "$direction" ] && direction="both"
 
-		tc qdisc del dev "$source" ingress 2>/dev/null
-		tc qdisc del dev "$source" root 2>/dev/null
+		tc_clear_mirror "$source"
 
-		if [ "$direction" = "ingress" ] || [ "$direction" = "both" ]; then
-			tc qdisc add dev "$source" ingress
-			tc filter add dev "$source" parent ffff: \
-				matchall action mirred egress mirror dev "$dest"
-		fi
-		if [ "$direction" = "egress" ] || [ "$direction" = "both" ]; then
-			tc qdisc add dev "$source" root handle 1: prio
-			tc filter add dev "$source" parent 1: \
-				matchall action mirred egress mirror dev "$dest"
-		fi
+		case "$direction" in
+			ingress|both)
+				tc filter add dev "$source" ingress protocol all pref "$MS_TC_MIRROR_PREF" \
+					matchall action mirred egress mirror dev "$dest" 2>/dev/null
+				;;
+		esac
+
+		case "$direction" in
+			egress|both)
+				tc_ensure_htb_root "$source"
+				tc filter add dev "$source" parent 1: protocol all pref "$MS_TC_MIRROR_PREF" \
+					matchall action mirred egress mirror dev "$dest" 2>/dev/null
+				;;
+		esac
 	done
 }
 
@@ -461,21 +537,22 @@ apply_qos() {
 		rate_egress=$(uci -q get managed-switch.$section.rate_egress 2>/dev/null)
 		burst=$(uci -q get managed-switch.$section.burst 2>/dev/null)
 		[ -n "$port" ] || continue
+		[ -d "/sys/class/net/$port" ] || continue
 		[ -z "$burst" ] && burst=32
 
-		tc qdisc del dev "$port" root 2>/dev/null
-		tc qdisc del dev "$port" ingress 2>/dev/null
+		tc_clear_qos "$port"
 
 		if [ -n "$rate_egress" ] && [ "$rate_egress" -gt 0 ] 2>/dev/null; then
-			tc qdisc add dev "$port" root handle 1: htb default 10
-			tc class add dev "$port" parent 1: classid 1:10 htb rate "${rate_egress}kbit" burst "${burst}kb"
-			tc filter add dev "$port" parent 1: matchall classid 1:10
+			tc_ensure_htb_root "$port"
+			tc class add dev "$port" parent 1: classid 1:10 htb rate "${rate_egress}kbit" burst "${burst}kb" 2>/dev/null
+			tc filter add dev "$port" parent 1: protocol all pref "$MS_TC_QOS_PREF" matchall flowid 1:10 2>/dev/null
+		else
+			tc_reset_egress_root "$port"
 		fi
 
 		if [ -n "$rate_ingress" ] && [ "$rate_ingress" -gt 0 ] 2>/dev/null; then
-			tc qdisc add dev "$port" ingress
-			tc filter add dev "$port" parent ffff: \
-				matchall action police rate "${rate_ingress}kbit" burst "${burst}kb" drop
+			tc filter add dev "$port" ingress protocol all pref "$MS_TC_QOS_PREF" \
+				matchall action police rate "${rate_ingress}kbit" burst "${burst}kb" drop 2>/dev/null
 		fi
 	done
 }
@@ -506,8 +583,8 @@ apply_stp() {
 }
 
 cmd_apply() {
-	apply_mirror
 	apply_qos
+	apply_mirror
 	apply_stp
 	echo '{"result":"ok"}'
 }
@@ -530,6 +607,7 @@ cmd_mirror_set() {
 	uci set managed-switch.$section.direction="$direction"
 	uci commit managed-switch
 
+	apply_qos
 	apply_mirror
 	echo '{"result":"ok"}'
 }
@@ -540,8 +618,8 @@ cmd_mirror_del() {
 	json_get_var source source
 	[ -z "$source" ] && json_error "source required"
 
-	tc qdisc del dev "$source" ingress 2>/dev/null
-	tc qdisc del dev "$source" root 2>/dev/null
+	tc_clear_mirror "$source"
+	tc_reset_egress_root "$source"
 
 	section="mirror_${source}"
 	uci -q delete managed-switch.$section 2>/dev/null
@@ -609,6 +687,7 @@ cmd_qos_set() {
 	uci commit managed-switch
 
 	apply_qos
+	apply_mirror
 	echo '{"result":"ok"}'
 }
 
@@ -618,12 +697,14 @@ cmd_qos_del() {
 	json_get_var port port
 	[ -z "$port" ] && json_error "port required"
 
-	tc qdisc del dev "$port" root 2>/dev/null
-	tc qdisc del dev "$port" ingress 2>/dev/null
+	tc_clear_qos "$port"
+	tc_reset_egress_root "$port"
 
 	section="qos_${port}"
 	uci -q delete managed-switch.$section 2>/dev/null
 	uci commit managed-switch
+
+	apply_mirror
 	echo '{"result":"ok"}'
 }
 
@@ -643,6 +724,7 @@ case "$1" in
 			bridges_list)  cmd_bridges_list ;;
 			get_config)    cmd_get_config ;;
 			set_config)    cmd_set_config ;;
+			port_label_set) cmd_port_label_set ;;
 			mirror_list)   cmd_mirror_list ;;
 			mirror_set)    cmd_mirror_set ;;
 			mirror_del)    cmd_mirror_del ;;

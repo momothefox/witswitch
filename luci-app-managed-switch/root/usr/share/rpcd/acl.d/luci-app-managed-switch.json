@@ -33,9 +33,10 @@
 				"managed-switch": [
 					"vlan_set",
 					"vlan_del",
-					"mirror_set",
-					"mirror_del",
-					"stp_set",
+				"mirror_set",
+				"mirror_del",
+				"port_label_set",
+				"stp_set",
 					"qos_set",
 					"qos_del",
 					"set_config",

@@ -11,15 +11,14 @@ This repo builds **luci-app-managed-switch** — a LuCI web UI for DSA-based Ope
 
 ## Current state
 
-Phase 0 + Phase 1 MVP done (CI, VLAN matrix, safe apply). **Product goal:** one app controls all DSA switch L2 options — Phase 2 LuCI tabs next (mirror/QoS/STP already in rpcd). See [BUILD.md](BUILD.md) and capability table in [`.cursor/DEV.md`](.cursor/DEV.md).
+Phase 0–1 done. **Phase 2 (r14):** Mirror, QoS, STP UI + DSA clsact tc fix + port labels. Remaining: port isolation, ethtool. See [`.cursor/DEV.md`](.cursor/DEV.md).
 
 ## Priority order
 
-1. **Test r8** on IPQ806x (VLAN add/delete/reboot)
-2. **Phase 2 LuCI tabs** — Mirror, QoS, STP, port labels (complete in-app switch control)
-3. Port isolation + ethtool link/stats where supported
-4. MT7621 hardware validation
-5. Phase 3 only on request (802.1X, IGMP, LLDP, ASIC features)
+1. **Test r13** on IPQ806x (VLAN + mirror/QoS/STP UI)
+2. **Phase 2 remainder** — port labels, isolation, ethtool link/stats
+3. MT7621 hardware validation
+4. Phase 3 only on request (802.1X, IGMP, LLDP, ASIC features)
 
 ## Do not
 

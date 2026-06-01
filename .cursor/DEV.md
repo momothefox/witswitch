@@ -12,12 +12,12 @@ OpenWrt LuCI package (`luci-app-managed-switch`) that turns DSA-based MT/IPQ dev
 | VLAN matrix (access/trunk) | ✅ | ✅ | UCI `bridge-vlan` |
 | VLAN filtering enable/disable | ✅ | ✅ | auto with last VLAN add/remove |
 | Management VLAN (warn only) | ✅ | ✅ | does not move router IP |
-| Port labels | partial (UCI) | ❌ | Phase 2 |
+| Port labels | partial (UCI) | ✅ | Port Labels section |
 | Port admin up/down | ❌ | ❌ | Phase 2 |
 | Port isolation | ❌ | ❌ | bridge `isolated` — Phase 2 |
-| STP / bridge timers | ✅ | ❌ | Phase 2 tab |
-| Port mirroring (SPAN) | ✅ | ❌ | `tc` mirred — Phase 2 tab |
-| Per-port rate limits | ✅ | ❌ | `tc` — Phase 2 tab |
+| STP / bridge timers | ✅ | ✅ | STP section |
+| Port mirroring (SPAN) | ✅ | ✅ | Mirroring section |
+| Per-port rate limits | ✅ | ✅ | QoS section |
 | ethtool stats / link modes | ❌ | ❌ | Phase 2 (dep: ethtool) |
 | Storm control | ❌ | ❌ | driver-dependent — Phase 3 |
 | IGMP snooping | ❌ | ❌ | Phase 3 |
@@ -97,15 +97,17 @@ Package sources live under `luci-app-managed-switch/` (`Makefile`, `root/`, `htd
 - [x] VLAN matrix UI (access/trunk) backed by UCI `bridge-vlan`
 - [x] Safe apply (warn on mgmt VLAN lockout / filtering enable)
 - [x] LuCI menu: Network → Managed Switch
+- [x] Verified on IPQ806x (VLAN add/delete via UI, r12 JS fixes)
 
-### Phase 2 — L2 features (backend exists → need LuCI tabs)
+### Phase 2 — L2 features
 
 Goal: **complete switch control in-app** for software-managed features.
 
-- [ ] **Ports tab** — labels, admin up/down, link mode (ethtool where supported)
-- [ ] **Mirroring tab** — SPAN source/dest/direction (`mirror_set` / `mirror_del`)
-- [ ] **QoS tab** — ingress/egress rate limits (`qos_set` / `qos_del`)
-- [ ] **STP tab** — enable, priority, timers (`stp_set` / `stp_status`)
+- [x] **Mirroring section** — SPAN source/dest/direction (`mirror_set` / `mirror_del`)
+- [x] **QoS section** — ingress/egress rate limits (`qos_set` / `qos_del`)
+- [x] **STP section** — enable, priority, timers (`stp_set` / `stp_status`)
+- [x] **Port labels** — UCI-backed custom labels per port
+- [x] DSA clsact tc fix — mirror/QoS use `ingress`/`clsact` filters (not legacy `ingress` qdisc)
 - [ ] Port isolation (bridge `isolated` where driver supports)
 - [x] STP toggle + bridge timers (kernel STP) — rpcd only
 - [x] Port mirroring (`tc` mirred, UCI persisted) — rpcd only

@@ -24,12 +24,14 @@ var callVlanList = rpc.declare({
 var callVlanSet = rpc.declare({
 	object: 'managed-switch',
 	method: 'vlan_set',
+	params: ['bridge', 'vid', 'tagged_ports', 'access_ports'],
 	reject: true
 });
 
 var callVlanDel = rpc.declare({
 	object: 'managed-switch',
 	method: 'vlan_del',
+	params: ['bridge', 'vid'],
 	reject: true
 });
 
@@ -46,6 +48,64 @@ var callGetConfig = rpc.declare({
 var callSetConfig = rpc.declare({
 	object: 'managed-switch',
 	method: 'set_config',
+	params: ['bridge', 'mgmt_vlan'],
+	reject: true
+});
+
+var callMirrorList = rpc.declare({
+	object: 'managed-switch',
+	method: 'mirror_list'
+});
+
+var callMirrorSet = rpc.declare({
+	object: 'managed-switch',
+	method: 'mirror_set',
+	params: ['source', 'dest', 'direction'],
+	reject: true
+});
+
+var callMirrorDel = rpc.declare({
+	object: 'managed-switch',
+	method: 'mirror_del',
+	params: ['source'],
+	reject: true
+});
+
+var callQosList = rpc.declare({
+	object: 'managed-switch',
+	method: 'qos_list'
+});
+
+var callQosSet = rpc.declare({
+	object: 'managed-switch',
+	method: 'qos_set',
+	params: ['port', 'rate_ingress', 'rate_egress', 'burst'],
+	reject: true
+});
+
+var callQosDel = rpc.declare({
+	object: 'managed-switch',
+	method: 'qos_del',
+	params: ['port'],
+	reject: true
+});
+
+var callStpStatus = rpc.declare({
+	object: 'managed-switch',
+	method: 'stp_status'
+});
+
+var callStpSet = rpc.declare({
+	object: 'managed-switch',
+	method: 'stp_set',
+	params: ['bridge', 'enabled', 'priority', 'forward_delay', 'hello_time', 'max_age'],
+	reject: true
+});
+
+var callPortLabelSet = rpc.declare({
+	object: 'managed-switch',
+	method: 'port_label_set',
+	params: ['port', 'label'],
 	reject: true
 });
 
@@ -113,6 +173,23 @@ function buildMatrix(vlans, switchPorts) {
 	return { vids: vids, cells: cells };
 }
 
+function portOptions(ports, selected) {
+	return (ports || []).map(function(port) {
+		return E('option', {
+			value: port,
+			selected: selected === port ? 'selected' : null
+		}, [ port ]);
+	});
+}
+
+function readNumberInput(id, fallback) {
+	var el = document.querySelector(id);
+	if (!el || el.value === '')
+		return fallback;
+	var n = Number(el.value);
+	return isNaN(n) ? fallback : n;
+}
+
 function sortSwitchPorts(ports) {
 	var names = Object.keys(ports || {});
 	names.sort(function(a, b) {
@@ -131,7 +208,10 @@ return view.extend({
 			callGetConfig(),
 			callPortStatus(),
 			callPortList(),
-			callBridgesList()
+			callBridgesList(),
+			callMirrorList(),
+			callQosList(),
+			callStpStatus()
 		]).then(function(data) {
 			var bridge = (data[0] && data[0].bridge) || 'br-lan';
 			var switchPorts = sortSwitchPorts(data[2].ports || {});
@@ -146,9 +226,99 @@ return view.extend({
 					bridges: data[3].bridges || {},
 					vlans: vlans.vlans || {},
 					matrix: matrix,
-					origVids: matrix.vids.slice()
+					origVids: matrix.vids.slice(),
+					mirrors: (data[4] && data[4].mirrors) || {},
+					qos: (data[5] && data[5].ports) || {},
+					stp: (data[6] && data[6].bridges) || {}
 				};
 			});
+		});
+	},
+
+	renderPortLabelsSection: function(data) {
+		var self = this;
+		var ports = data.switchPorts || [];
+		var portList = data.ports || {};
+		var rows = ports.map(function(name) {
+			var label = (portList[name] && portList[name].label) || '';
+			return E('tr', { 'class': 'tr' }, [
+				E('td', { 'class': 'td' }, [ E('strong', {}, [ name ]) ]),
+				E('td', { 'class': 'td' }, [
+					E('input', {
+						'class': 'cbi-input-text port-label-input',
+						'type': 'text',
+						'data-port': name,
+						'placeholder': _('optional'),
+						'value': label
+					})
+				])
+			]);
+		});
+
+		if (!rows.length)
+			rows.push(E('tr', { 'class': 'tr' }, [
+				E('td', { 'class': 'td', 'colspan': '2' }, [_('No switch ports available')])
+			]));
+
+		return E('div', { 'id': 'port-labels-wrap' }, [
+			E('p', { 'class': 'cbi-section-desc' }, [
+				_('Custom labels for switch ports (display only; stored in managed-switch UCI).')
+			]),
+			E('table', { 'class': 'table', 'id': 'port-labels-table' }, [
+				E('tr', { 'class': 'tr table-titles' }, [
+					E('th', { 'class': 'th' }, [_('Port')]),
+					E('th', { 'class': 'th' }, [_('Label')])
+				])
+			].concat(rows)),
+			E('div', { 'class': 'cbi-page-actions' }, [
+				E('button', {
+					'class': 'btn cbi-button-action',
+					'type': 'button',
+					'click': ui.createHandlerFn(self, self.handleSavePortLabels)
+				}, [ _('Save labels') ])
+			])
+		]);
+	},
+
+	handleSavePortLabels: function(ev) {
+		if (ev)
+			ev.preventDefault();
+
+		var self = this;
+		var inputs = document.querySelectorAll('.port-label-input');
+		var chain = Promise.resolve();
+		var count = 0;
+
+		inputs.forEach(function(input) {
+			var port = input.getAttribute('data-port');
+			var label = String(input.value || '').trim();
+			if (!port)
+				return;
+			count++;
+			chain = chain.then(function(p, l) {
+				return callPortLabelSet(p, l || '');
+			}.bind(null, port, label));
+		});
+
+		if (!count) {
+			ui.addNotification(null, E('p', {}, _('No ports to label.')), 'warning');
+			return;
+		}
+
+		return chain.then(function() {
+			return callPortStatus();
+		}).then(function(res) {
+			self.data.ports = res.ports || {};
+			var table = document.querySelector('#port-status-table');
+			if (table) {
+				var rows = self.renderPortRows(self.data.ports);
+				while (table.rows.length > 1)
+					table.deleteRow(1);
+				rows.forEach(function(row) { table.appendChild(row); });
+			}
+			ui.addNotification(null, E('p', {}, _('Port labels saved.')), 'info');
+		}).catch(function(err) {
+			ui.addNotification(null, E('p', {}, _('Save labels failed: %s').format(err)), 'danger');
 		});
 	},
 
@@ -253,10 +423,17 @@ return view.extend({
 					E('input', {
 						'class': 'cbi-input-text',
 						'id': 'new-vlan-id',
-						'type': 'number',
-						'min': '1',
-						'max': '4094',
-						'placeholder': _('VLAN ID')
+						'type': 'text',
+						'inputmode': 'numeric',
+						'pattern': '[0-9]*',
+						'maxlength': '4',
+						'placeholder': _('VLAN ID'),
+						'keydown': function(ev) {
+							if (ev.key !== 'Enter')
+								return;
+							ev.preventDefault();
+							self.handleAddVlan(ev);
+						}
 					}),
 					' ',
 					E('button', {
@@ -286,14 +463,53 @@ return view.extend({
 			this.mgmtVlanInput = mgmtInput.value.trim();
 	},
 
-	handleAddVlan: function(ev) {
-		ev.preventDefault();
-		var self = this;
-		var input = document.querySelector('#new-vlan-id');
+	parseVlanIdInput: function(input) {
 		var vid = input ? String(input.value || '').trim() : '';
 		var n = Number(vid);
 
-		if (!vid || !/^\d+$/.test(vid) || n < 1 || n > 4094) {
+		if (!vid || !/^\d+$/.test(vid) || n < 1 || n > 4094)
+			return null;
+
+		return vid;
+	},
+
+	ensurePendingVlanFromInput: function() {
+		var input = document.querySelector('#new-vlan-id');
+		var vid = this.parseVlanIdInput(input);
+
+		if (!vid || this.data.matrix.vids.indexOf(vid) !== -1)
+			return false;
+
+		this.addVlanToMatrix(vid);
+
+		if (input)
+			input.value = '';
+
+		return true;
+	},
+
+	addVlanToMatrix: function(vid) {
+		var self = this;
+
+		this.collectMatrixFromDom();
+		this.data.matrix.vids.push(String(vid));
+		this.data.matrix.vids.sort(function(a, b) { return Number(a) - Number(b); });
+		this.data.matrix.cells[String(vid)] = {};
+		this.data.switchPorts.forEach(function(port) {
+			self.data.matrix.cells[String(vid)][port] = '';
+		});
+		this.rerenderVlanMatrix();
+	},
+
+	handleAddVlan: function(ev) {
+		if (ev)
+			ev.preventDefault();
+
+		var input = document.querySelector('#new-vlan-id');
+		var vid = this.parseVlanIdInput(input);
+		var n = Number(vid);
+
+		if (!vid) {
 			ui.addNotification(null, E('p', {}, _('Enter a valid VLAN ID (1–4094).')), 'danger');
 			return;
 		}
@@ -303,23 +519,17 @@ return view.extend({
 			return;
 		}
 
-		this.collectMatrixFromDom();
-		this.data.matrix.vids.push(vid);
-		this.data.matrix.vids.sort(function(a, b) { return Number(a) - Number(b); });
-		this.data.matrix.cells[vid] = {};
-		this.data.switchPorts.forEach(function(port) {
-			self.data.matrix.cells[vid][port] = '';
-		});
+		this.addVlanToMatrix(vid);
 
 		if (input)
 			input.value = '';
-
-		this.rerenderVlanMatrix();
 	},
 
-	handleRemoveVlan: function(ev, vid) {
-		ev.preventDefault();
-		ev.stopPropagation();
+	handleRemoveVlan: function(vid, ev) {
+		if (ev) {
+			ev.preventDefault();
+			ev.stopPropagation();
+		}
 
 		var self = this;
 		var bridge = this.data.config.bridge || 'br-lan';
@@ -349,7 +559,8 @@ return view.extend({
 					E('button', {
 						'class': 'btn',
 						'type': 'button',
-						'click': function() {
+						'click': function(ev) {
+							ev.preventDefault();
 							ui.hideModal();
 							reject(new Error('cancelled'));
 						}
@@ -358,7 +569,8 @@ return view.extend({
 					E('button', {
 						'class': 'btn cbi-button-action important',
 						'type': 'button',
-						'click': function() {
+						'click': function(ev) {
+							ev.preventDefault();
 							ui.hideModal();
 							resolve();
 						}
@@ -366,7 +578,7 @@ return view.extend({
 				])
 			]);
 		}).then(function() {
-			return callVlanDel({ bridge: bridge, vid: Number(vid) });
+			return callVlanDel(bridge, Number(vid));
 		}).then(function() {
 			return self.waitForNetwork(1500);
 		}).then(function() {
@@ -480,7 +692,9 @@ return view.extend({
 				E('div', { 'class': 'right' }, [
 					E('button', {
 						'class': 'btn',
+						'type': 'button',
 						'click': function(ev) {
+							ev.preventDefault();
 							ui.hideModal();
 							reject(new Error('cancelled'));
 						}
@@ -488,7 +702,9 @@ return view.extend({
 					' ',
 					E('button', {
 						'class': 'btn cbi-button-action important',
+						'type': 'button',
 						'click': function(ev) {
+							ev.preventDefault();
 							ui.hideModal();
 							resolve();
 						}
@@ -504,10 +720,7 @@ return view.extend({
 			? this.mgmtVlanInput
 			: (this.data.config.mgmt_vlan || '');
 
-		return callSetConfig({
-			bridge: bridge,
-			mgmt_vlan: mgmt ? Number(mgmt) : undefined
-		});
+		return callSetConfig(bridge, mgmt ? Number(mgmt) : undefined);
 	},
 
 	saveVlans: function() {
@@ -535,7 +748,7 @@ return view.extend({
 			if (matrix.vids.indexOf(vid) === -1) {
 				ops++;
 				chain = chain.then(function(v) {
-					return callVlanDel({ bridge: bridge, vid: Number(v) });
+					return callVlanDel(bridge, Number(v));
 				}.bind(null, vid));
 			}
 		});
@@ -547,7 +760,7 @@ return view.extend({
 				if (self.data.origVids.indexOf(vid) !== -1) {
 					ops++;
 					chain = chain.then(function(v) {
-						return callVlanDel({ bridge: bridge, vid: Number(v) });
+						return callVlanDel(bridge, Number(v));
 					}.bind(null, vid));
 				}
 				return;
@@ -556,12 +769,12 @@ return view.extend({
 			ops++;
 			chain = chain.then((function(v, tagged, access) {
 				return function() {
-					return callVlanSet({
-						bridge: bridge,
-						vid: Number(v),
-						tagged_ports: tagged.join(' '),
-						access_ports: access.join(' ')
-					});
+					return callVlanSet(
+						bridge,
+						Number(v),
+						tagged.join(' '),
+						access.join(' ')
+					);
 				};
 			})(vid, pm.tagged, pm.access));
 		});
@@ -572,6 +785,7 @@ return view.extend({
 	performSave: function() {
 		var self = this;
 
+		self.ensurePendingVlanFromInput();
 		self.collectMatrixFromDom();
 
 		var empty = self.data.matrix.vids.filter(function(vid) {
@@ -618,6 +832,391 @@ return view.extend({
 				return;
 			ui.addNotification(null, E('p', {}, _('Save failed: %s').format(err)), 'danger');
 			throw err;
+		});
+	},
+
+	refreshFeatureSections: function() {
+		var self = this;
+		var bridge = this.data.config.bridge || 'br-lan';
+
+		return Promise.all([
+			callMirrorList(),
+			callQosList(),
+			callStpStatus()
+		]).then(function(res) {
+			self.data.mirrors = (res[0] && res[0].mirrors) || {};
+			self.data.qos = (res[1] && res[1].ports) || {};
+			self.data.stp = (res[2] && res[2].bridges) || {};
+			self.rerenderFeatureSection('mirror');
+			self.rerenderFeatureSection('qos');
+			self.rerenderFeatureSection('stp');
+		});
+	},
+
+	rerenderFeatureSection: function(name) {
+		var wrap = document.querySelector('#' + name + '-section-wrap');
+		if (!wrap)
+			return;
+		var parent = wrap.parentNode;
+		var next;
+		if (name === 'mirror')
+			next = this.renderMirrorSection(this.data);
+		else if (name === 'qos')
+			next = this.renderQosSection(this.data);
+		else
+			next = this.renderStpSection(this.data);
+		parent.replaceChild(next, wrap);
+	},
+
+	renderMirrorSection: function(data) {
+		var self = this;
+		var mirrors = data.mirrors || {};
+		var ports = data.switchPorts || [];
+		var rows = [];
+		var src;
+
+		for (src in mirrors) {
+			var m = mirrors[src];
+			rows.push(E('tr', { 'class': 'tr' }, [
+				E('td', { 'class': 'td' }, [ m.source || src ]),
+				E('td', { 'class': 'td' }, [ m.dest || '\u2014' ]),
+				E('td', { 'class': 'td' }, [ m.direction || 'both' ]),
+				E('td', { 'class': 'td' }, [
+					E('button', {
+						'class': 'btn cbi-button cbi-button-remove',
+						'type': 'button',
+						'title': _('Remove mirror'),
+						'click': ui.createHandlerFn(self, self.handleMirrorDelete, src)
+					}, [ '\u00d7' ])
+				])
+			]));
+		}
+
+		if (!rows.length)
+			rows.push(E('tr', { 'class': 'tr' }, [
+				E('td', { 'class': 'td', 'colspan': '4' }, [_('No port mirrors configured')])
+			]));
+
+		return E('div', { 'id': 'mirror-section-wrap' }, [
+			E('p', { 'class': 'cbi-section-desc' }, [
+				_('SPAN port mirroring via tc mirred. Source traffic is copied to the destination port.')
+			]),
+			E('table', { 'class': 'table', 'id': 'mirror-table' }, [
+				E('tr', { 'class': 'tr table-titles' }, [
+					E('th', { 'class': 'th' }, [_('Source')]),
+					E('th', { 'class': 'th' }, [_('Destination')]),
+					E('th', { 'class': 'th' }, [_('Direction')]),
+					E('th', { 'class': 'th' }, [_('Actions')])
+				])
+			].concat(rows)),
+			E('div', { 'class': 'cbi-page-actions' }, [
+				E('div', { 'class': 'left' }, [
+					E('select', { 'class': 'cbi-input-select', 'id': 'mirror-src' },
+						[E('option', { value: '' }, [_('Source port')])].concat(portOptions(ports))),
+					' ',
+					E('select', { 'class': 'cbi-input-select', 'id': 'mirror-dst' },
+						[E('option', { value: '' }, [_('Destination port')])].concat(portOptions(ports))),
+					' ',
+					E('select', { 'class': 'cbi-input-select', 'id': 'mirror-dir' }, [
+						E('option', { value: 'both' }, [_('Both')]),
+						E('option', { value: 'ingress' }, [_('Ingress')]),
+						E('option', { value: 'egress' }, [_('Egress')])
+					]),
+					' ',
+					E('button', {
+						'class': 'btn cbi-button-action',
+						'type': 'button',
+						'click': ui.createHandlerFn(self, self.handleMirrorAdd)
+					}, [ _('Add mirror') ])
+				])
+			])
+		]);
+	},
+
+	renderQosSection: function(data) {
+		var self = this;
+		var qos = data.qos || {};
+		var ports = data.switchPorts || [];
+		var rows = [];
+		var port;
+
+		for (port in qos) {
+			var q = qos[port];
+			rows.push(E('tr', { 'class': 'tr' }, [
+				E('td', { 'class': 'td' }, [ port ]),
+				E('td', { 'class': 'td' }, [ q.rate_ingress || 0 ]),
+				E('td', { 'class': 'td' }, [ q.rate_egress || 0 ]),
+				E('td', { 'class': 'td' }, [ q.burst || 32 ]),
+				E('td', { 'class': 'td' }, [
+					E('button', {
+						'class': 'btn cbi-button cbi-button-remove',
+						'type': 'button',
+						'title': _('Remove rate limit'),
+						'click': ui.createHandlerFn(self, self.handleQosDelete, port)
+					}, [ '\u00d7' ])
+				])
+			]));
+		}
+
+		if (!rows.length)
+			rows.push(E('tr', { 'class': 'tr' }, [
+				E('td', { 'class': 'td', 'colspan': '5' }, [_('No per-port rate limits configured')])
+			]));
+
+		return E('div', { 'id': 'qos-section-wrap' }, [
+			E('p', { 'class': 'cbi-section-desc' }, [
+				_('Software rate limits via tc (kbit/s). 0 disables that direction.')
+			]),
+			E('table', { 'class': 'table', 'id': 'qos-table' }, [
+				E('tr', { 'class': 'tr table-titles' }, [
+					E('th', { 'class': 'th' }, [_('Port')]),
+					E('th', { 'class': 'th' }, [_('Ingress kbit/s')]),
+					E('th', { 'class': 'th' }, [_('Egress kbit/s')]),
+					E('th', { 'class': 'th' }, [_('Burst kB')]),
+					E('th', { 'class': 'th' }, [_('Actions')])
+				])
+			].concat(rows)),
+			E('div', { 'class': 'cbi-page-actions' }, [
+				E('div', { 'class': 'left' }, [
+					E('select', { 'class': 'cbi-input-select', 'id': 'qos-port' },
+						[E('option', { value: '' }, [_('Port')])].concat(portOptions(ports))),
+					' ',
+					E('input', {
+						'class': 'cbi-input-text',
+						'id': 'qos-ingress',
+						'type': 'text',
+						'inputmode': 'numeric',
+						'placeholder': _('Ingress kbit/s'),
+						'size': '8'
+					}),
+					' ',
+					E('input', {
+						'class': 'cbi-input-text',
+						'id': 'qos-egress',
+						'type': 'text',
+						'inputmode': 'numeric',
+						'placeholder': _('Egress kbit/s'),
+						'size': '8'
+					}),
+					' ',
+					E('input', {
+						'class': 'cbi-input-text',
+						'id': 'qos-burst',
+						'type': 'text',
+						'inputmode': 'numeric',
+						'placeholder': _('Burst kB'),
+						'value': '32',
+						'size': '5'
+					}),
+					' ',
+					E('button', {
+						'class': 'btn cbi-button-action',
+						'type': 'button',
+						'click': ui.createHandlerFn(self, self.handleQosAdd)
+					}, [ _('Apply limit') ])
+				])
+			])
+		]);
+	},
+
+	renderStpSection: function(data) {
+		var self = this;
+		var bridge = data.config.bridge || 'br-lan';
+		var stp = (data.stp && data.stp[bridge]) || {};
+		var enabled = Number(stp.stp_state) === 1;
+
+		return E('div', { 'id': 'stp-section-wrap' }, [
+			E('p', { 'class': 'cbi-section-desc' }, [
+				_('Kernel bridge STP for %s. Timer values are in centiseconds (1500 = 15 s).').format(bridge)
+			]),
+			E('div', { 'class': 'cbi-value' }, [
+				E('label', { 'class': 'cbi-value-title' }, [_('STP enabled')]),
+				E('div', { 'class': 'cbi-value-field' }, [
+					E('input', {
+						'type': 'checkbox',
+						'id': 'stp-enabled',
+						'checked': enabled ? 'checked' : null
+					})
+				])
+			]),
+			E('div', { 'class': 'cbi-value' }, [
+				E('label', { 'class': 'cbi-value-title' }, [_('Priority')]),
+				E('div', { 'class': 'cbi-value-field' }, [
+					E('input', {
+						'class': 'cbi-input-text',
+						'id': 'stp-priority',
+						'type': 'text',
+						'inputmode': 'numeric',
+						'value': String(stp.priority != null ? stp.priority : 32768)
+					})
+				])
+			]),
+			E('div', { 'class': 'cbi-value' }, [
+				E('label', { 'class': 'cbi-value-title' }, [_('Forward delay')]),
+				E('div', { 'class': 'cbi-value-field' }, [
+					E('input', {
+						'class': 'cbi-input-text',
+						'id': 'stp-forward-delay',
+						'type': 'text',
+						'inputmode': 'numeric',
+						'value': String(stp.forward_delay != null ? stp.forward_delay : 1500)
+					})
+				])
+			]),
+			E('div', { 'class': 'cbi-value' }, [
+				E('label', { 'class': 'cbi-value-title' }, [_('Hello time')]),
+				E('div', { 'class': 'cbi-value-field' }, [
+					E('input', {
+						'class': 'cbi-input-text',
+						'id': 'stp-hello-time',
+						'type': 'text',
+						'inputmode': 'numeric',
+						'value': String(stp.hello_time != null ? stp.hello_time : 200)
+					})
+				])
+			]),
+			E('div', { 'class': 'cbi-value' }, [
+				E('label', { 'class': 'cbi-value-title' }, [_('Max age')]),
+				E('div', { 'class': 'cbi-value-field' }, [
+					E('input', {
+						'class': 'cbi-input-text',
+						'id': 'stp-max-age',
+						'type': 'text',
+						'inputmode': 'numeric',
+						'value': String(stp.max_age != null ? stp.max_age : 2000)
+					})
+				])
+			]),
+			stp.root_id ? E('p', {}, [
+				E('strong', {}, [_('Root bridge ID:')]), ' ', stp.root_id
+			]) : '',
+			E('div', { 'class': 'cbi-page-actions' }, [
+				E('button', {
+					'class': 'btn cbi-button-action',
+					'type': 'button',
+					'click': ui.createHandlerFn(self, self.handleStpApply)
+				}, [ _('Apply STP') ])
+			])
+		]);
+	},
+
+	handleMirrorAdd: function(ev) {
+		if (ev)
+			ev.preventDefault();
+
+		var self = this;
+		var source = (document.querySelector('#mirror-src') || {}).value || '';
+		var dest = (document.querySelector('#mirror-dst') || {}).value || '';
+		var direction = (document.querySelector('#mirror-dir') || {}).value || 'both';
+
+		if (!source || !dest) {
+			ui.addNotification(null, E('p', {}, _('Select source and destination ports.')), 'danger');
+			return;
+		}
+
+		if (source === dest) {
+			ui.addNotification(null, E('p', {}, _('Source and destination must differ.')), 'danger');
+			return;
+		}
+
+		return callMirrorSet(source, dest, direction).then(function() {
+			return self.refreshFeatureSections();
+		}).then(function() {
+			ui.addNotification(null, E('p', {}, _('Port mirror saved.')), 'info');
+		}).catch(function(err) {
+			ui.addNotification(null, E('p', {}, _('Mirror failed: %s').format(err)), 'danger');
+		});
+	},
+
+	handleMirrorDelete: function(source, ev) {
+		if (ev) {
+			ev.preventDefault();
+			ev.stopPropagation();
+		}
+
+		if (!confirm(_('Remove mirror for port %s?').format(source)))
+			return;
+
+		var self = this;
+		return callMirrorDel(source).then(function() {
+			return self.refreshFeatureSections();
+		}).then(function() {
+			ui.addNotification(null, E('p', {}, _('Mirror removed.')), 'info');
+		}).catch(function(err) {
+			ui.addNotification(null, E('p', {}, _('Mirror delete failed: %s').format(err)), 'danger');
+		});
+	},
+
+	handleQosAdd: function(ev) {
+		if (ev)
+			ev.preventDefault();
+
+		var self = this;
+		var port = (document.querySelector('#qos-port') || {}).value || '';
+		var ingress = readNumberInput('#qos-ingress', 0);
+		var egress = readNumberInput('#qos-egress', 0);
+		var burst = readNumberInput('#qos-burst', 32);
+
+		if (!port) {
+			ui.addNotification(null, E('p', {}, _('Select a port.')), 'danger');
+			return;
+		}
+
+		if (!ingress && !egress) {
+			ui.addNotification(null, E('p', {}, _('Set at least one non-zero rate.')), 'danger');
+			return;
+		}
+
+		return callQosSet(port, ingress, egress, burst).then(function() {
+			return self.refreshFeatureSections();
+		}).then(function() {
+			ui.addNotification(null, E('p', {}, _('Rate limit saved.')), 'info');
+		}).catch(function(err) {
+			ui.addNotification(null, E('p', {}, _('QoS failed: %s').format(err)), 'danger');
+		});
+	},
+
+	handleQosDelete: function(port, ev) {
+		if (ev) {
+			ev.preventDefault();
+			ev.stopPropagation();
+		}
+
+		if (!confirm(_('Remove rate limit for port %s?').format(port)))
+			return;
+
+		var self = this;
+		return callQosDel(port).then(function() {
+			return self.refreshFeatureSections();
+		}).then(function() {
+			ui.addNotification(null, E('p', {}, _('Rate limit removed.')), 'info');
+		}).catch(function(err) {
+			ui.addNotification(null, E('p', {}, _('QoS delete failed: %s').format(err)), 'danger');
+		});
+	},
+
+	handleStpApply: function(ev) {
+		if (ev)
+			ev.preventDefault();
+
+		var self = this;
+		var bridge = this.data.config.bridge || 'br-lan';
+		var enabledEl = document.querySelector('#stp-enabled');
+		var enabled = !!(enabledEl && enabledEl.checked);
+
+		return callStpSet(
+			bridge,
+			enabled,
+			readNumberInput('#stp-priority', 32768),
+			readNumberInput('#stp-forward-delay', 1500),
+			readNumberInput('#stp-hello-time', 200),
+			readNumberInput('#stp-max-age', 2000)
+		).then(function() {
+			return self.refreshFeatureSections();
+		}).then(function() {
+			ui.addNotification(null, E('p', {}, _('STP settings applied.')), 'info');
+		}).catch(function(err) {
+			ui.addNotification(null, E('p', {}, _('STP failed: %s').format(err)), 'danger');
 		});
 	},
 
@@ -713,9 +1312,37 @@ return view.extend({
 			]),
 
 			E('div', { 'class': 'cbi-section' }, [
+				E('h3', {}, [_('Port Labels')]),
+				E('div', { 'class': 'cbi-section-node' }, [
+					this.renderPortLabelsSection(data)
+				])
+			]),
+
+			E('div', { 'class': 'cbi-section' }, [
 				E('h3', {}, [_('VLAN Matrix')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderVlanMatrix(data)
+				])
+			]),
+
+			E('div', { 'class': 'cbi-section' }, [
+				E('h3', {}, [_('Port Mirroring')]),
+				E('div', { 'class': 'cbi-section-node' }, [
+					this.renderMirrorSection(data)
+				])
+			]),
+
+			E('div', { 'class': 'cbi-section' }, [
+				E('h3', {}, [_('Rate Limits (QoS)')]),
+				E('div', { 'class': 'cbi-section-node' }, [
+					this.renderQosSection(data)
+				])
+			]),
+
+			E('div', { 'class': 'cbi-section' }, [
+				E('h3', {}, [_('Spanning Tree (STP)')]),
+				E('div', { 'class': 'cbi-section-node' }, [
+					this.renderStpSection(data)
 				])
 			])
 		]);
