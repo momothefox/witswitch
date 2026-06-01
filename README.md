@@ -33,10 +33,28 @@ See [BUILD.md](BUILD.md) for per-target `menuconfig` examples.
 
 ## CI
 
-| Workflow | Purpose |
-|----------|---------|
-| **Validate** | Shell/JSON checks, package layout |
-| **Build IPK** | Cross-builds `.ipk` for 4 MT/IPQ SDK architectures via [openwrt/gh-action-sdk](https://github.com/openwrt/gh-action-sdk) |
+GitHub Actions builds on every push/PR to `main`:
+
+| Job | Purpose |
+|-----|---------|
+| **Validate** | Shell syntax, JSON, package layout (`scripts/validate.sh`) |
+| **Build IPK** | OpenWrt SDK cross-build for 4 MT/IPQ architectures |
+
+See [.github/workflows/build.yml](.github/workflows/build.yml).
+
+## Publish to GitHub
+
+```bash
+gh auth login --web --git-protocol ssh --skip-ssh-key
+./scripts/publish-github.sh
+```
+
+Or create a private repo named `witswitch` at [github.com/new](https://github.com/new?name=witswitch&private=true), then:
+
+```bash
+git remote add origin git@github.com:YOUR_USER/witswitch.git
+git push -u origin main
+```
 
 ## Development
 
