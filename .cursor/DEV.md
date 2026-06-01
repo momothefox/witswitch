@@ -19,8 +19,10 @@ OpenWrt LuCI package (`luci-app-managed-switch`) that turns DSA-based MT/IPQ dev
 | Port mirroring (SPAN) | ✅ | ✅ | Mirroring section |
 | Per-port rate limits | ✅ | ✅ | QoS section |
 | ethtool link modes | ✅ | ✅ | shown in Port Control |
-| Storm control | ❌ | ❌ | driver-dependent — Phase 3 |
-| IGMP snooping | ❌ | ❌ | Phase 3 |
+| DHCP guard (rogue server block) | ✅ | ✅ | nft/ebtables on bridge |
+| IGMP snooping | ✅ | ✅ | bridge `multicast_snooping` |
+| Broadcast storm control | ✅ | ✅ | tc flower per port |
+| Storm control (multicast/unicast) | ❌ | ❌ | driver-dependent — Phase 3 |
 | 802.1X / LLDP / SNMP | ❌ | ❌ | Phase 3 |
 | LACP / hardware QoS | ❌ | ❌ | Phase 3 / ASIC |
 

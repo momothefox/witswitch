@@ -129,6 +129,49 @@ var callPortAdminSet = rpc.declare({
 	reject: true
 });
 
+var callSecurityCaps = rpc.declare({
+	object: 'managed-switch',
+	method: 'security_caps'
+});
+
+var callDhcpGuardGet = rpc.declare({
+	object: 'managed-switch',
+	method: 'dhcp_guard_get',
+	params: ['bridge']
+});
+
+var callDhcpGuardSet = rpc.declare({
+	object: 'managed-switch',
+	method: 'dhcp_guard_set',
+	params: ['bridge', 'enabled', 'trusted_ports'],
+	reject: true
+});
+
+var callMulticastGet = rpc.declare({
+	object: 'managed-switch',
+	method: 'multicast_get',
+	params: ['bridge']
+});
+
+var callMulticastSet = rpc.declare({
+	object: 'managed-switch',
+	method: 'multicast_set',
+	params: ['bridge', 'snooping', 'querier'],
+	reject: true
+});
+
+var callStormList = rpc.declare({
+	object: 'managed-switch',
+	method: 'storm_list'
+});
+
+var callStormSet = rpc.declare({
+	object: 'managed-switch',
+	method: 'storm_set',
+	params: ['port', 'enabled', 'rate_kbps'],
+	reject: true
+});
+
 function vlanHasMembers(matrix, vid) {
 	var modes = matrix.cells[vid] || {};
 	for (var port in modes) {
@@ -238,7 +281,11 @@ return view.extend({
 
 			return Promise.all([
 				callVlanList(bridge),
-				callIsolationList(bridge)
+				callIsolationList(bridge),
+				callSecurityCaps(),
+				callDhcpGuardGet(bridge),
+				callMulticastGet(bridge),
+				callStormList()
 			]).then(function(extra) {
 				var vlans = extra[0];
 				var matrix = buildMatrix(vlans.vlans || {}, switchPorts);
@@ -254,7 +301,12 @@ return view.extend({
 					mirrors: (data[4] && data[4].mirrors) || {},
 					qos: (data[5] && data[5].ports) || {},
 					stp: (data[6] && data[6].bridges) || {},
-					isolation: (extra[1] && extra[1].ports) || {}
+					isolation: (extra[1] && extra[1].ports) || {},
+					securityCaps: extra[2] || {},
+					dhcpGuard: extra[3] || {},
+					multicast: extra[4] || {},
+					storm: (extra[5] && extra[5].ports) || {},
+					stormBackend: (extra[5] && extra[5].backend) || 'none'
 				};
 			});
 		});
@@ -994,6 +1046,8 @@ return view.extend({
 			next = this.renderQosSection(this.data);
 		else if (name === 'isolation')
 			next = this.renderIsolationSection(this.data);
+		else if (name === 'security')
+			next = this.renderSecuritySection(this.data);
 		else
 			next = this.renderStpSection(this.data);
 		parent.replaceChild(next, wrap);
@@ -1228,6 +1282,261 @@ return view.extend({
 			ui.addNotification(null, E('p', {}, _('Port isolation applied.')), 'info');
 		}).catch(function(err) {
 			ui.addNotification(null, E('p', {}, _('Isolation failed: %s').format(err)), 'danger');
+		});
+	},
+
+	renderSecuritySection: function(data) {
+		var self = this;
+		var bridge = data.config.bridge || 'br-lan';
+		var caps = data.securityCaps || {};
+		var dhcp = data.dhcpGuard || {};
+		var mc = data.multicast || {};
+		var storm = data.storm || {};
+		var ports = data.switchPorts || [];
+		var dhcpPorts = dhcp.ports || {};
+		var dhcpEnabled = !!dhcp.enabled;
+		var mcSupported = mc.supported !== false;
+
+		var capParts = [];
+		if (caps.dhcp_guard && caps.dhcp_guard !== 'none')
+			capParts.push(_('DHCP guard: %s').format(caps.dhcp_guard));
+		else
+			capParts.push(_('DHCP guard: unavailable (install kmod-nft-bridge or ebtables)'));
+		if (caps.igmp_snooping === 'yes')
+			capParts.push(_('IGMP snooping: kernel bridge'));
+		else
+			capParts.push(_('IGMP snooping: unavailable'));
+		if (caps.storm_control && caps.storm_control !== 'none')
+			capParts.push(_('Storm control: %s').format(caps.storm_control));
+		else
+			capParts.push(_('Storm control: unavailable (install kmod-sched-flower)'));
+
+		var dhcpRows = ports.map(function(name) {
+			var trusted = !!(dhcpPorts[name] && dhcpPorts[name].trusted);
+			return E('tr', { 'class': 'tr' }, [
+				E('td', { 'class': 'td' }, [ E('strong', {}, [ name ]) ]),
+				E('td', { 'class': 'td' }, [
+					E('input', {
+						'type': 'checkbox',
+						'class': 'dhcp-trust-input',
+						'data-port': name,
+						'checked': trusted ? 'checked' : null
+					})
+				])
+			]);
+		});
+
+		if (!dhcpRows.length)
+			dhcpRows.push(E('tr', { 'class': 'tr' }, [
+				E('td', { 'class': 'td', 'colspan': '2' }, [_('No switch ports available')])
+			]));
+
+		var stormRows = ports.map(function(name) {
+			var s = storm[name] || {};
+			var on = !!s.enabled;
+			return E('tr', { 'class': 'tr' }, [
+				E('td', { 'class': 'td' }, [ E('strong', {}, [ name ]) ]),
+				E('td', { 'class': 'td' }, [
+					E('input', {
+						'type': 'checkbox',
+						'class': 'storm-enable-input',
+						'data-port': name,
+						'checked': on ? 'checked' : null
+					})
+				]),
+				E('td', { 'class': 'td' }, [
+					E('input', {
+						'type': 'text',
+						'class': 'cbi-input-text storm-rate-input',
+						'data-port': name,
+						'inputmode': 'numeric',
+						'size': '6',
+						'value': String(s.rate_kbps != null ? s.rate_kbps : 512)
+					})
+				])
+			]);
+		});
+
+		if (!stormRows.length)
+			stormRows.push(E('tr', { 'class': 'tr' }, [
+				E('td', { 'class': 'td', 'colspan': '3' }, [_('No switch ports available')])
+			]));
+
+		return E('div', { 'id': 'security-section-wrap' }, [
+			E('p', { 'class': 'cbi-section-desc' }, [
+				_('Software L2 security (driver-agnostic). Blocks rogue DHCP on untrusted ports, optimizes multicast, and limits broadcast storms.')
+			]),
+			E('p', { 'class': 'cbi-section-desc' }, capParts.join(' · ')),
+
+			E('h4', {}, [_('DHCP Guard (rogue server block)')]),
+			E('p', { 'class': 'cbi-section-desc' }, [
+				_('Drop DHCP server replies (UDP 67/547) forwarded from untrusted ports. The router DHCP server on %s is unaffected. Mark a port trusted only if an authorized DHCP server is connected there.').format(bridge)
+			]),
+			E('div', { 'class': 'cbi-value' }, [
+				E('label', { 'class': 'cbi-value-title' }, [_('Enable DHCP guard')]),
+				E('div', { 'class': 'cbi-value-field' }, [
+					E('input', {
+						'type': 'checkbox',
+						'id': 'dhcp-guard-enabled',
+						'checked': dhcpEnabled ? 'checked' : null,
+						'disabled': (caps.dhcp_guard === 'none') ? 'disabled' : null
+					})
+				])
+			]),
+			E('table', { 'class': 'table', 'id': 'dhcp-guard-table' }, [
+				E('tr', { 'class': 'tr table-titles' }, [
+					E('th', { 'class': 'th' }, [_('Port')]),
+					E('th', { 'class': 'th' }, [_('Trusted (allow DHCP server)')])
+				])
+			].concat(dhcpRows)),
+			E('div', { 'class': 'cbi-page-actions' }, [
+				E('button', {
+					'class': 'btn cbi-button-action',
+					'type': 'button',
+					'click': ui.createHandlerFn(self, self.handleDhcpGuardApply)
+				}, [ _('Apply DHCP guard') ])
+			]),
+
+			E('h4', {}, [_('IGMP Snooping')]),
+			E('p', { 'class': 'cbi-section-desc' }, [
+				_('Linux bridge multicast snooping reduces flooded multicast on %s. Enable querier only if no other IGMP querier exists on the LAN.').format(bridge)
+			]),
+			E('div', { 'class': 'cbi-value' }, [
+				E('label', { 'class': 'cbi-value-title' }, [_('IGMP snooping')]),
+				E('div', { 'class': 'cbi-value-field' }, [
+					E('input', {
+						'type': 'checkbox',
+						'id': 'igmp-snooping-enabled',
+						'checked': !!mc.snooping ? 'checked' : null,
+						'disabled': !mcSupported ? 'disabled' : null
+					})
+				])
+			]),
+			E('div', { 'class': 'cbi-value' }, [
+				E('label', { 'class': 'cbi-value-title' }, [_('IGMP querier')]),
+				E('div', { 'class': 'cbi-value-field' }, [
+					E('input', {
+						'type': 'checkbox',
+						'id': 'igmp-querier-enabled',
+						'checked': !!mc.querier ? 'checked' : null,
+						'disabled': !mcSupported ? 'disabled' : null
+					})
+				])
+			]),
+			E('div', { 'class': 'cbi-page-actions' }, [
+				E('button', {
+					'class': 'btn cbi-button-action',
+					'type': 'button',
+					'click': ui.createHandlerFn(self, self.handleMulticastApply)
+				}, [ _('Apply IGMP settings') ])
+			]),
+
+			E('h4', {}, [_('Broadcast Storm Control')]),
+			E('p', { 'class': 'cbi-section-desc' }, [
+				_('Per-port software rate limit for broadcast frames (tc flower). Default 512 kbit/s when enabled.')
+			]),
+			E('table', { 'class': 'table', 'id': 'storm-table' }, [
+				E('tr', { 'class': 'tr table-titles' }, [
+					E('th', { 'class': 'th' }, [_('Port')]),
+					E('th', { 'class': 'th' }, [_('Limit broadcast')]),
+					E('th', { 'class': 'th' }, [_('Rate (kbit/s)')])
+				])
+			].concat(stormRows)),
+			E('div', { 'class': 'cbi-page-actions' }, [
+				E('button', {
+					'class': 'btn cbi-button-action',
+					'type': 'button',
+					'click': ui.createHandlerFn(self, self.handleStormApply),
+					'disabled': (data.stormBackend === 'none') ? 'disabled' : null
+				}, [ _('Apply storm control') ])
+			])
+		]);
+	},
+
+	handleDhcpGuardApply: function(ev) {
+		if (ev)
+			ev.preventDefault();
+
+		var self = this;
+		var bridge = this.data.config.bridge || 'br-lan';
+		var enabledEl = document.querySelector('#dhcp-guard-enabled');
+		var enabled = !!(enabledEl && enabledEl.checked);
+		var trusted = [];
+		document.querySelectorAll('.dhcp-trust-input').forEach(function(input) {
+			if (input.checked)
+				trusted.push(input.getAttribute('data-port'));
+		});
+
+		return callDhcpGuardSet(bridge, enabled, trusted.join(',')).then(function() {
+			return callDhcpGuardGet(bridge);
+		}).then(function(res) {
+			self.data.dhcpGuard = res || {};
+			self.rerenderFeatureSection('security');
+			ui.addNotification(null, E('p', {}, _('DHCP guard applied.')), 'info');
+		}).catch(function(err) {
+			ui.addNotification(null, E('p', {}, _('DHCP guard failed: %s').format(err)), 'danger');
+		});
+	},
+
+	handleMulticastApply: function(ev) {
+		if (ev)
+			ev.preventDefault();
+
+		var self = this;
+		var bridge = this.data.config.bridge || 'br-lan';
+		var snoopingEl = document.querySelector('#igmp-snooping-enabled');
+		var querierEl = document.querySelector('#igmp-querier-enabled');
+		var snooping = !!(snoopingEl && snoopingEl.checked);
+		var querier = !!(querierEl && querierEl.checked);
+
+		return callMulticastSet(bridge, snooping, querier).then(function() {
+			return callMulticastGet(bridge);
+		}).then(function(res) {
+			self.data.multicast = res || {};
+			self.rerenderFeatureSection('security');
+			ui.addNotification(null, E('p', {}, _('IGMP settings applied.')), 'info');
+		}).catch(function(err) {
+			ui.addNotification(null, E('p', {}, _('IGMP settings failed: %s').format(err)), 'danger');
+		});
+	},
+
+	handleStormApply: function(ev) {
+		if (ev)
+			ev.preventDefault();
+
+		var self = this;
+		var inputs = document.querySelectorAll('.storm-enable-input');
+		var chain = Promise.resolve();
+		var count = 0;
+
+		inputs.forEach(function(input) {
+			var port = input.getAttribute('data-port');
+			if (!port)
+				return;
+			var rateEl = document.querySelector('.storm-rate-input[data-port="' + port + '"]');
+			var rate = rateEl ? parseInt(rateEl.value, 10) : 512;
+			if (isNaN(rate) || rate < 1)
+				rate = 512;
+			count++;
+			chain = chain.then(function(p, on, r) {
+				return callStormSet(p, on, r);
+			}.bind(null, port, !!input.checked, rate));
+		});
+
+		if (!count) {
+			ui.addNotification(null, E('p', {}, _('No ports to configure.')), 'warning');
+			return;
+		}
+
+		return chain.then(function() {
+			return callStormList();
+		}).then(function(res) {
+			self.data.storm = (res && res.ports) || {};
+			self.data.stormBackend = (res && res.backend) || 'none';
+			self.rerenderFeatureSection('security');
+			ui.addNotification(null, E('p', {}, _('Storm control applied.')), 'info');
+		}).catch(function(err) {
+			ui.addNotification(null, E('p', {}, _('Storm control failed: %s').format(err)), 'danger');
 		});
 	},
 
@@ -1562,6 +1871,13 @@ return view.extend({
 				E('h3', {}, [_('Port Isolation')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderIsolationSection(data)
+				])
+			]),
+
+			E('div', { 'class': 'cbi-section' }, [
+				E('h3', {}, [_('L2 Security')]),
+				E('div', { 'class': 'cbi-section-node' }, [
+					this.renderSecuritySection(data)
 				])
 			]),
 

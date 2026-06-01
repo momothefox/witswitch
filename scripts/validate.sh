@@ -9,6 +9,7 @@ echo "==> Shell syntax"
 for f in \
 	luci-app-managed-switch/root/usr/libexec/rpcd/managed-switch \
 	luci-app-managed-switch/root/usr/share/witswitch/platform.sh \
+	luci-app-managed-switch/root/usr/share/witswitch/security.sh \
 	luci-app-managed-switch/root/etc/init.d/managed-switch \
 	luci-app-managed-switch/root/etc/uci-defaults/99-managed-switch
 do

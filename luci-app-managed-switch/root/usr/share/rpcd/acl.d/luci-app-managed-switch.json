@@ -12,7 +12,11 @@
 					"mirror_list",
 					"stp_status",
 					"qos_list",
-					"isolation_list"
+					"isolation_list",
+					"security_caps",
+					"dhcp_guard_get",
+					"multicast_get",
+					"storm_list"
 				],
 				"network.device": ["status"],
 				"network.interface": ["dump", "status"],
@@ -43,6 +47,9 @@
 					"stp_set",
 					"qos_set",
 					"qos_del",
+					"dhcp_guard_set",
+					"multicast_set",
+					"storm_set",
 					"set_config",
 					"apply"
 				],
@@ -50,7 +57,9 @@
 				"uci": ["set", "delete", "add", "rename", "reorder", "commit"]
 			},
 			"file": {
-				"/sys/class/net/*/brif/*/isolated": ["write"]
+				"/sys/class/net/*/brif/*/isolated": ["write"],
+				"/sys/class/net/*/bridge/multicast_snooping": ["write"],
+				"/sys/class/net/*/bridge/multicast_querier": ["write"]
 			},
 			"uci": ["network", "managed-switch"]
 		}

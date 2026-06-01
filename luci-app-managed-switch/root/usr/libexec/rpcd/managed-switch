@@ -5,8 +5,6 @@
 . /usr/share/libubox/jshn.sh
 . /usr/share/witswitch/platform.sh
 
-# ─── helpers ────────────────────────────────────────────────────────────────
-
 json_error() {
 	echo "{\"error\":\"$1\"}"
 	exit 1
@@ -52,6 +50,10 @@ get_ports() {
 		fi
 	} | sort -u
 }
+
+. /usr/share/witswitch/security.sh
+
+# ─── helpers ────────────────────────────────────────────────────────────────
 
 port_label() {
 	local port="$1" section
@@ -196,6 +198,25 @@ cmd_list() {
   },
   "qos_list": {},
   "qos_del": { "port": "String" },
+  "security_caps": {},
+  "dhcp_guard_get": { "bridge": "String" },
+  "dhcp_guard_set": {
+    "bridge": "String",
+    "enabled": "Boolean",
+    "trusted_ports": "String"
+  },
+  "multicast_get": { "bridge": "String" },
+  "multicast_set": {
+    "bridge": "String",
+    "snooping": "Boolean",
+    "querier": "Boolean"
+  },
+  "storm_list": {},
+  "storm_set": {
+    "port": "String",
+    "enabled": "Boolean",
+    "rate_kbps": "Integer"
+  },
   "apply": {}
 }
 EOF
@@ -761,6 +782,7 @@ cmd_apply() {
 	apply_isolation
 	apply_port_admin
 	apply_stp
+	apply_security
 	echo '{"result":"ok"}'
 }
 
@@ -827,7 +849,7 @@ cmd_stp_set() {
 	[ -n "$hello_time" ] && echo "$hello_time" > "/sys/class/net/$bridge/bridge/hello_time"
 	[ -n "$max_age" ] && echo "$max_age" > "/sys/class/net/$bridge/bridge/max_age"
 
-	section="stp_${bridge}"
+	section=$(uci_stp_section "$bridge")
 	uci -q delete managed-switch.$section 2>/dev/null
 	uci set managed-switch.$section='stp'
 	uci set managed-switch.$section.bridge="$bridge"
@@ -883,6 +905,231 @@ cmd_qos_del() {
 	echo '{"result":"ok"}'
 }
 
+uci_safe_id() {
+	echo "$1" | tr '-' '_'
+}
+
+uci_dhcp_guard_section() {
+	local bridge="$1"
+	echo "dhcp_guard_$(uci_safe_id "$bridge")"
+}
+
+uci_multicast_section() {
+	local bridge="$1"
+	echo "multicast_$(uci_safe_id "$bridge")"
+}
+
+uci_stp_section() {
+	local bridge="$1"
+	echo "stp_$(uci_safe_id "$bridge")"
+}
+
+dhcp_guard_trusted_from_uci() {
+	local section="$1" port list=""
+	for port in $(uci -q show "managed-switch.$section" 2>/dev/null | sed -n "s/^managed-switch\.${section}\.trusted_port='\\(.*\\)'$/\\1/p"); do
+		list="$list $port"
+	done
+	echo "$list"
+}
+
+cmd_security_caps() {
+	local bridge line key val
+	bridge=$(default_bridge)
+
+	json_init
+	for line in $(security_caps "$bridge"); do
+		key=${line%%=*}
+		val=${line#*=}
+		json_add_string "$key" "$val"
+	done
+	json_dump
+}
+
+cmd_dhcp_guard_get() {
+	local bridge filter section enabled trusted_list port item trusted
+	local input='{}'
+
+	read -r input || input='{}'
+	json_load "$input"
+	json_get_var filter bridge
+	json_cleanup
+
+	[ -z "$filter" ] && filter=$(default_bridge)
+	section=$(uci_dhcp_guard_section "$filter")
+
+	enabled=$(uci -q get "managed-switch.$section.enabled" 2>/dev/null)
+	[ -z "$enabled" ] && enabled=0
+	trusted_list=$(dhcp_guard_trusted_from_uci "$section")
+
+	json_init
+	json_add_string "bridge" "$filter"
+	json_add_boolean "enabled" "$enabled"
+	json_add_string "backend" "$(security_dhcp_backend)"
+	json_add_array "trusted_ports"
+	for item in $trusted_list; do
+		[ -n "$item" ] || continue
+		json_add_string "" "$item"
+	done
+	json_close_array
+	json_add_object "ports"
+	for port in $(get_ports); do
+		trusted=0
+		security_port_in_list "$port" "$trusted_list" && trusted=1
+		json_add_object "$port"
+		json_add_boolean "trusted" "$trusted"
+		json_close_object
+	done
+	json_close_object
+	json_dump
+}
+
+cmd_dhcp_guard_set() {
+	local bridge enabled trusted_ports section port item list
+	json_load "$(cat)"
+	json_get_var bridge bridge
+	json_get_var enabled enabled
+	json_get_var trusted_ports trusted_ports
+
+	[ -z "$bridge" ] && bridge=$(default_bridge)
+	[ -z "$bridge" ] && json_error "bridge required"
+
+	section=$(uci_dhcp_guard_section "$bridge")
+	uci -q delete "managed-switch.$section" 2>/dev/null
+	uci set "managed-switch.$section=dhcp_guard"
+	uci set "managed-switch.$section.bridge=$bridge"
+
+	if [ "$enabled" = "true" ] || [ "$enabled" = "1" ]; then
+		uci set "managed-switch.$section.enabled=1"
+	else
+		uci set "managed-switch.$section.enabled=0"
+	fi
+
+	list=$(echo "$trusted_ports" | tr ',' ' ')
+	for item in $list; do
+		[ -n "$item" ] || continue
+		[ -d "/sys/class/net/$item" ] || continue
+		uci add_list "managed-switch.$section.trusted_port=$item"
+	done
+
+	uci commit managed-switch
+	apply_dhcp_guard
+	echo '{"result":"ok"}'
+}
+
+cmd_multicast_get() {
+	local bridge filter section snooping querier vals
+	local input='{}'
+
+	read -r input || input='{}'
+	json_load "$input"
+	json_get_var filter bridge
+	json_cleanup
+
+	[ -z "$filter" ] && filter=$(default_bridge)
+	section=$(uci_multicast_section "$filter")
+
+	snooping=$(uci -q get "managed-switch.$section.snooping" 2>/dev/null)
+	querier=$(uci -q get "managed-switch.$section.querier" 2>/dev/null)
+
+	if [ -z "$snooping" ] && [ -d "/sys/class/net/$filter/bridge" ]; then
+		vals=$(multicast_read "$filter")
+		set -- $vals
+		snooping=${1:-0}
+		querier=${2:-0}
+	fi
+
+	json_init
+	json_add_string "bridge" "$filter"
+	json_add_boolean "snooping" "${snooping:-0}"
+	json_add_boolean "querier" "${querier:-0}"
+	json_add_boolean "supported" "$(security_has_igmp_sysfs "$filter" && echo 1 || echo 0)"
+	json_dump
+}
+
+cmd_multicast_set() {
+	local bridge snooping querier section val
+	json_load "$(cat)"
+	json_get_var bridge bridge
+	json_get_var snooping snooping
+	json_get_var querier querier
+
+	[ -z "$bridge" ] && bridge=$(default_bridge)
+	[ -z "$bridge" ] && json_error "bridge required"
+	[ -d "/sys/class/net/$bridge/bridge" ] || json_error "bridge not found"
+
+	if [ "$snooping" = "true" ] || [ "$snooping" = "1" ]; then
+		val=1
+	else
+		val=0
+	fi
+	multicast_apply "$bridge" "$val" "$([ "$querier" = "true" ] || [ "$querier" = "1" ] && echo 1 || echo 0)" || json_error "multicast apply failed"
+
+	section=$(uci_multicast_section "$bridge")
+	uci -q delete "managed-switch.$section" 2>/dev/null
+	uci set "managed-switch.$section=multicast"
+	uci set "managed-switch.$section.bridge=$bridge"
+	uci set "managed-switch.$section.snooping=$val"
+	if [ "$querier" = "true" ] || [ "$querier" = "1" ]; then
+		uci set "managed-switch.$section.querier=1"
+	else
+		uci set "managed-switch.$section.querier=0"
+	fi
+	uci commit managed-switch
+	echo '{"result":"ok"}'
+}
+
+cmd_storm_list() {
+	local section port enabled rate
+	json_init
+	json_add_object "ports"
+	for port in $(get_ports); do
+		enabled=0
+		rate=512
+		for section in $(uci -X show managed-switch 2>/dev/null | sed -n 's/^managed-switch\.\([^.=]*\)=storm$/\1/p'); do
+			[ "$(uci -q get managed-switch.$section.port 2>/dev/null)" = "$port" ] || continue
+			enabled=$(uci -q get managed-switch.$section.enabled 2>/dev/null)
+			rate=$(uci -q get managed-switch.$section.rate_kbps 2>/dev/null)
+		done
+		json_add_object "$port"
+		json_add_boolean "enabled" "${enabled:-0}"
+		json_add_int "rate_kbps" "${rate:-512}"
+		json_close_object
+	done
+	json_close_object
+	json_add_string "backend" "$(security_has_storm_flower && echo flower || echo none)"
+	json_dump
+}
+
+cmd_storm_set() {
+	local port enabled rate_kbps section val
+	json_load "$(cat)"
+	json_get_var port port
+	json_get_var enabled enabled
+	json_get_var rate_kbps rate_kbps
+
+	[ -z "$port" ] && json_error "port required"
+	[ -d "/sys/class/net/$port" ] || json_error "port not found"
+	[ -z "$rate_kbps" ] && rate_kbps=512
+
+	if [ "$enabled" = "true" ] || [ "$enabled" = "1" ]; then
+		val=1
+	else
+		val=0
+	fi
+
+	section="storm_${port}"
+	uci -q delete "managed-switch.$section" 2>/dev/null
+	if [ "$val" = "1" ]; then
+		uci set "managed-switch.$section=storm"
+		uci set "managed-switch.$section.port=$port"
+		uci set "managed-switch.$section.enabled=1"
+		uci set "managed-switch.$section.rate_kbps=$rate_kbps"
+	fi
+	uci commit managed-switch
+	storm_apply_port "$port" "$val" "$rate_kbps"
+	echo '{"result":"ok"}'
+}
+
 # ─── dispatch ───────────────────────────────────────────────────────────────
 
 case "$1" in
@@ -911,6 +1158,13 @@ case "$1" in
 			qos_set)       cmd_qos_set ;;
 			qos_list)      cmd_qos_list ;;
 			qos_del)       cmd_qos_del ;;
+			security_caps) cmd_security_caps ;;
+			dhcp_guard_get) cmd_dhcp_guard_get ;;
+			dhcp_guard_set) cmd_dhcp_guard_set ;;
+			multicast_get) cmd_multicast_get ;;
+			multicast_set) cmd_multicast_set ;;
+			storm_list)    cmd_storm_list ;;
+			storm_set)     cmd_storm_set ;;
 			apply)         cmd_apply ;;
 			*) json_error "unknown method" ;;
 		esac
