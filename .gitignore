@@ -14,6 +14,9 @@ logs/
 *.apk
 bin/
 
+# CI log dumps (local)
+.logs/
+
 # Secrets
 .env
 .env.*

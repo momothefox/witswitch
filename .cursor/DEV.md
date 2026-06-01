@@ -35,19 +35,18 @@ Linux bridge + DSA drivers (mt7530, qca8k)
 ## Package layout (target)
 
 ```
-luci-app-managed-switch/
-├── Makefile
-├── root/
-│   ├── etc/config/managed-switch
-│   ├── etc/init.d/managed-switch
-│   ├── etc/uci-defaults/99-managed-switch
-│   ├── usr/libexec/rpcd/managed-switch
-│   ├── usr/share/rpcd/acl.d/luci-app-managed-switch.json
-│   └── usr/share/luci/menu.d/luci-app-managed-switch.json
-└── htdocs/luci-static/resources/view/network/managed_switch.js
+witswitch/                          # feed root (src-link target)
+├── luci-app-managed-switch/        # OpenWrt package directory
+│   ├── Makefile
+│   ├── root/
+│   ├── htdocs/
+│   └── ...
+├── .github/workflows/
+├── scripts/
+└── README.md
 ```
 
-Current repo root files are migrated into the standard layout under `root/`, `htdocs/`, and `root/usr/share/luci/menu.d/`.
+Package sources live under `luci-app-managed-switch/` (`Makefile`, `root/`, `htdocs/`).
 
 ## Known issues / next work
 

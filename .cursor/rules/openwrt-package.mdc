@@ -9,6 +9,7 @@ alwaysApply: false
 ## Layout
 
 Use standard LuCI feed structure under `luci-app-managed-switch/`:
+- Feed repo links at root; package lives in `luci-app-managed-switch/` subdirectory
 - `Makefile` — include `feeds/luci/luci.mk`, set `LUCI_DEPENDS`
 - `root/` — files installed to target rootfs
 - `root/usr/share/luci/menu.d/` — LuCI menu entries (preferred over Lua controller)
