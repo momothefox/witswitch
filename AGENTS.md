@@ -11,7 +11,7 @@ This repo builds **luci-app-managed-switch** — a LuCI web UI for DSA-based Ope
 
 ## Current state
 
-Phase 0–1 done. **Phase 2 (r14):** Mirror, QoS, STP UI + DSA clsact tc fix + port labels. Remaining: port isolation, ethtool. See [`.cursor/DEV.md`](.cursor/DEV.md).
+Phase 0–2 core complete on IPQ806x (r14 IPK verified). **r15:** port isolation. Deferred: ethtool admin/link modes, Phase 3. See [`.cursor/DEV.md`](.cursor/DEV.md).
 
 ## Priority order
 
