@@ -15,58 +15,6 @@ env:
   EXTRA_FEEDS: src-git|luci|https://github.com/openwrt/luci.git^openwrt-24.10
 
 jobs:
-  build:
-    name: ${{ matrix.label }}
-    runs-on: ubuntu-latest
-    needs: validate
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: mipsel_24kc
-            label: MediaTek ramips/mt7621
-          - arch: aarch64_cortex-a53
-            label: MediaTek mediatek & IPQ qualcommax
-          - arch: arm_cortex-a15_neon-vfpv4
-            label: Qualcomm IPQ806x
-          - arch: arm_cortex-a7_neon-vfpv4
-            label: Qualcomm IPQ40xx
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Build with OpenWrt SDK
-        uses: openwrt/gh-action-sdk@v7
-        env:
-          ARCH: ${{ matrix.arch }}-${{ env.OPENWRT_RELEASE }}
-          FEEDNAME: ${{ env.FEEDNAME }}
-          PACKAGES: ${{ env.PACKAGES }}
-          EXTRA_FEEDS: ${{ env.EXTRA_FEEDS }}
-          V: s
-
-      - name: Collect IPK artifacts
-        run: |
-          mkdir -p dist
-          find bin/packages -name 'luci-app-managed-switch*.ipk' -exec cp -v {} dist/ \;
-          ls -la dist/
-
-      - name: Upload IPK
-        uses: actions/upload-artifact@v4
-        with:
-          name: ipk-${{ matrix.arch }}
-          path: dist/*.ipk
-          if-no-files-found: error
-
-      - name: Upload build logs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: logs-${{ matrix.arch }}
-          path: logs/
-          if-no-files-found: ignore
-
   validate:
     name: Lint & structure
     runs-on: ubuntu-latest
@@ -78,3 +26,56 @@ jobs:
 
       - name: Run validation script
         run: sh scripts/validate.sh
+
+  build:
+    name: ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    needs: validate
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sdk: ramips-mt7621-24.10.2
+            label: MediaTek ramips/mt7621
+          - sdk: mediatek-filogic-24.10.2
+            label: MediaTek mediatek/filogic
+          - sdk: ipq806x-generic-24.10.2
+            label: Qualcomm IPQ806x
+          - sdk: ipq40xx-generic-24.10.2
+            label: Qualcomm IPQ40xx
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build with OpenWrt SDK
+        uses: openwrt/gh-action-sdk@v7
+        env:
+          ARCH: ${{ matrix.sdk }}
+          FEEDNAME: ${{ env.FEEDNAME }}
+          PACKAGES: ${{ env.PACKAGES }}
+          EXTRA_FEEDS: ${{ env.EXTRA_FEEDS }}
+          V: s
+
+      - name: Collect IPK artifacts
+        run: |
+          mkdir -p dist
+          find bin/packages -name 'luci-app-managed-switch*.ipk' -exec cp -v {} dist/ \;
+          ls -laR bin/packages/ || true
+          ls -la dist/
+          test -n "$(ls -A dist/*.ipk 2>/dev/null)" || (echo "No IPK produced — check build logs" && exit 1)
+
+      - name: Upload IPK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ipk-${{ matrix.sdk }}
+          path: dist/*.ipk
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ matrix.sdk }}
+          path: logs/
+          if-no-files-found: ignore

@@ -97,7 +97,7 @@ Expected `get_config` fields on a supported device:
 ## Package dependencies (auto-selected)
 
 - `ip-bridge` — `bridge vlan` for diagnostics
-- `tc`, `kmod-sched`, `kmod-sched-act-mirred` — mirror/QoS
+- `tc`, `kmod-sched-core` — mirror/QoS (mirred is in sched-core)
 - `kmod-bridge`, `ethtool` — bridge and port stats
 
 The Makefile uses `@(TARGET_mediatek||TARGET_ramips||TARGET_ipq40xx||TARGET_ipq806x||TARGET_qualcommax)` so the package is **hidden on unrelated targets** (x86, ath79 swconfig, etc.).

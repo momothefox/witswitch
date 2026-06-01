@@ -20,8 +20,7 @@ LUCI_DESCRIPTION:=Switch-admin web interface for DSA switches on MediaTek and \
 # Only offer the package on OpenWrt targets that ship DSA switch drivers for MT/IPQ.
 WITSWITCH_TARGET_DEPENDS:=@(TARGET_mediatek||TARGET_ramips||TARGET_ipq40xx||TARGET_ipq806x||TARGET_qualcommax)
 
-LUCI_DEPENDS:=+luci-base +rpcd +rpcd-mod-uci \
-	+kmod-bridge +kmod-sched +kmod-sched-act-mirred \
+LUCI_DEPENDS:=+luci-base +rpcd +kmod-bridge +kmod-sched-core \
 	+ip-bridge +tc +ethtool \
 	$(WITSWITCH_TARGET_DEPENDS)
 
