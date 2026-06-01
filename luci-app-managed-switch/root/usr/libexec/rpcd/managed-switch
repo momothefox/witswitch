@@ -137,6 +137,8 @@ cmd_list() {
   "get_config": {},
   "set_config": { "bridge": "String", "mgmt_vlan": "Integer" },
   "port_label_set": { "port": "String", "label": "String" },
+  "isolation_list": { "bridge": "String" },
+  "isolation_set": { "bridge": "String", "port": "String", "isolated": "Boolean" },
   "mirror_set": { "source": "String", "dest": "String", "direction": "String" },
   "mirror_del": { "source": "String" },
   "mirror_list": {},
@@ -450,6 +452,88 @@ cmd_port_label_set() {
 	echo '{"result":"ok"}'
 }
 
+bridge_port_isolated_path() {
+	local bridge="$1" port="$2"
+	echo "/sys/class/net/${bridge}/brif/${port}/isolated"
+}
+
+cmd_isolation_list() {
+	local bridge filter port path isolated
+	local input='{}'
+
+	read -r input || input='{}'
+	json_load "$input"
+	json_get_var filter bridge
+	json_cleanup
+
+	[ -z "$filter" ] && filter=$(default_bridge)
+
+	json_init
+	json_add_object "ports"
+
+	for port in $(get_ports); do
+		path=$(bridge_port_isolated_path "$filter" "$port")
+		[ -f "$path" ] || continue
+		isolated=$(cat "$path" 2>/dev/null || echo 0)
+		json_add_object "$port"
+		json_add_boolean "isolated" "$isolated"
+		json_close_object
+	done
+
+	json_close_object
+	json_dump
+}
+
+cmd_isolation_set() {
+	local bridge port isolated section path val
+	json_load "$(cat)"
+	json_get_var bridge bridge
+	json_get_var port port
+	json_get_var isolated isolated
+
+	[ -z "$bridge" ] && bridge=$(default_bridge)
+	[ -z "$port" ] && json_error "port required"
+
+	path=$(bridge_port_isolated_path "$bridge" "$port")
+	[ -f "$path" ] || json_error "port not in bridge"
+
+	if [ "$isolated" = "true" ] || [ "$isolated" = "1" ]; then
+		val=1
+	else
+		val=0
+	fi
+
+	echo "$val" > "$path"
+
+	section="iso_${port}"
+	uci -q delete managed-switch.$section 2>/dev/null
+	if [ "$val" = "1" ]; then
+		uci set managed-switch.$section='isolation'
+		uci set managed-switch.$section.bridge="$bridge"
+		uci set managed-switch.$section.port="$port"
+		uci set managed-switch.$section.isolated='1'
+	fi
+	uci commit managed-switch
+	echo '{"result":"ok"}'
+}
+
+apply_isolation() {
+	local section bridge port isolated path
+	for section in $(uci -X show managed-switch 2>/dev/null | sed -n 's/^managed-switch\.\([^.=]*\)=isolation$/\1/p'); do
+		bridge=$(uci -q get managed-switch.$section.bridge 2>/dev/null)
+		port=$(uci -q get managed-switch.$section.port 2>/dev/null)
+		isolated=$(uci -q get managed-switch.$section.isolated 2>/dev/null)
+		[ -n "$bridge" ] && [ -n "$port" ] || continue
+		path=$(bridge_port_isolated_path "$bridge" "$port")
+		[ -f "$path" ] || continue
+		if [ "$isolated" = "1" ]; then
+			echo 1 > "$path"
+		else
+			echo 0 > "$path"
+		fi
+	done
+}
+
 MS_TC_MIRROR_PREF=49151
 MS_TC_QOS_PREF=49152
 
@@ -585,6 +669,7 @@ apply_stp() {
 cmd_apply() {
 	apply_qos
 	apply_mirror
+	apply_isolation
 	apply_stp
 	echo '{"result":"ok"}'
 }
@@ -725,6 +810,8 @@ case "$1" in
 			get_config)    cmd_get_config ;;
 			set_config)    cmd_set_config ;;
 			port_label_set) cmd_port_label_set ;;
+			isolation_list) cmd_isolation_list ;;
+			isolation_set)  cmd_isolation_set ;;
 			mirror_list)   cmd_mirror_list ;;
 			mirror_set)    cmd_mirror_set ;;
 			mirror_del)    cmd_mirror_del ;;

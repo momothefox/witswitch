@@ -109,6 +109,19 @@ var callPortLabelSet = rpc.declare({
 	reject: true
 });
 
+var callIsolationList = rpc.declare({
+	object: 'managed-switch',
+	method: 'isolation_list',
+	params: ['bridge']
+});
+
+var callIsolationSet = rpc.declare({
+	object: 'managed-switch',
+	method: 'isolation_set',
+	params: ['bridge', 'port', 'isolated'],
+	reject: true
+});
+
 function vlanHasMembers(matrix, vid) {
 	var modes = matrix.cells[vid] || {};
 	for (var port in modes) {
@@ -216,7 +229,11 @@ return view.extend({
 			var bridge = (data[0] && data[0].bridge) || 'br-lan';
 			var switchPorts = sortSwitchPorts(data[2].ports || {});
 
-			return callVlanList(bridge).then(function(vlans) {
+			return Promise.all([
+				callVlanList(bridge),
+				callIsolationList(bridge)
+			]).then(function(extra) {
+				var vlans = extra[0];
 				var matrix = buildMatrix(vlans.vlans || {}, switchPorts);
 
 				return {
@@ -229,7 +246,8 @@ return view.extend({
 					origVids: matrix.vids.slice(),
 					mirrors: (data[4] && data[4].mirrors) || {},
 					qos: (data[5] && data[5].ports) || {},
-					stp: (data[6] && data[6].bridges) || {}
+					stp: (data[6] && data[6].bridges) || {},
+					isolation: (extra[1] && extra[1].ports) || {}
 				};
 			});
 		});
@@ -863,6 +881,8 @@ return view.extend({
 			next = this.renderMirrorSection(this.data);
 		else if (name === 'qos')
 			next = this.renderQosSection(this.data);
+		else if (name === 'isolation')
+			next = this.renderIsolationSection(this.data);
 		else
 			next = this.renderStpSection(this.data);
 		parent.replaceChild(next, wrap);
@@ -1017,6 +1037,87 @@ return view.extend({
 				])
 			])
 		]);
+	},
+
+	renderIsolationSection: function(data) {
+		var self = this;
+		var bridge = data.config.bridge || 'br-lan';
+		var ports = data.switchPorts || [];
+		var iso = data.isolation || {};
+		var rows = ports.map(function(name) {
+			var on = !!(iso[name] && iso[name].isolated);
+			return E('tr', { 'class': 'tr' }, [
+				E('td', { 'class': 'td' }, [ E('strong', {}, [ name ]) ]),
+				E('td', { 'class': 'td' }, [
+					E('input', {
+						'type': 'checkbox',
+						'class': 'port-isolated-input',
+						'data-port': name,
+						'checked': on ? 'checked' : null
+					})
+				])
+			]);
+		});
+
+		if (!rows.length)
+			rows.push(E('tr', { 'class': 'tr' }, [
+				E('td', { 'class': 'td', 'colspan': '2' }, [_('No bridge member ports available')])
+			]));
+
+		return E('div', { 'id': 'isolation-section-wrap' }, [
+			E('p', { 'class': 'cbi-section-desc' }, [
+				_('Isolated ports on %s cannot forward L2 traffic to other bridge ports (hairpin to same port still allowed).').format(bridge)
+			]),
+			E('table', { 'class': 'table', 'id': 'isolation-table' }, [
+				E('tr', { 'class': 'tr table-titles' }, [
+					E('th', { 'class': 'th' }, [_('Port')]),
+					E('th', { 'class': 'th' }, [_('Isolated')])
+				])
+			].concat(rows)),
+			E('div', { 'class': 'cbi-page-actions' }, [
+				E('button', {
+					'class': 'btn cbi-button-action',
+					'type': 'button',
+					'click': ui.createHandlerFn(self, self.handleIsolationApply)
+				}, [ _('Apply isolation') ])
+			])
+		]);
+	},
+
+	handleIsolationApply: function(ev) {
+		if (ev)
+			ev.preventDefault();
+
+		var self = this;
+		var bridge = this.data.config.bridge || 'br-lan';
+		var inputs = document.querySelectorAll('.port-isolated-input');
+		var chain = Promise.resolve();
+		var count = 0;
+
+		inputs.forEach(function(input) {
+			var port = input.getAttribute('data-port');
+			if (!port)
+				return;
+			count++;
+			chain = chain.then(function(p, isolated) {
+				return callIsolationSet(bridge, p, isolated);
+			}.bind(null, port, !!input.checked));
+		});
+
+		if (!count) {
+			ui.addNotification(null, E('p', {}, _('No ports to configure.')), 'warning');
+			return;
+		}
+
+		return chain.then(function() {
+			return callIsolationList(bridge);
+		}).then(function(res) {
+			self.data.isolation = (res && res.ports) || {};
+			self.rerenderFeatureSection('isolation');
+			ui.addNotification(null, E('p', {}, _('Port isolation applied.')), 'info');
+		}).catch(function(err) {
+			ui.addNotification(null, E('p', {}, _('Isolation failed: %s').format(err)), 'danger');
+		});
 	},
 
 	renderStpSection: function(data) {
@@ -1336,6 +1437,13 @@ return view.extend({
 				E('h3', {}, [_('Rate Limits (QoS)')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderQosSection(data)
+				])
+			]),
+
+			E('div', { 'class': 'cbi-section' }, [
+				E('h3', {}, [_('Port Isolation')]),
+				E('div', { 'class': 'cbi-section-node' }, [
+					this.renderIsolationSection(data)
 				])
 			]),
 

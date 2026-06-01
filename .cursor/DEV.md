@@ -14,7 +14,7 @@ OpenWrt LuCI package (`luci-app-managed-switch`) that turns DSA-based MT/IPQ dev
 | Management VLAN (warn only) | ✅ | ✅ | does not move router IP |
 | Port labels | partial (UCI) | ✅ | Port Labels section |
 | Port admin up/down | ❌ | ❌ | Phase 2 |
-| Port isolation | ❌ | ❌ | bridge `isolated` — Phase 2 |
+| Port isolation | ✅ | ✅ | bridge `isolated` per port |
 | STP / bridge timers | ✅ | ✅ | STP section |
 | Port mirroring (SPAN) | ✅ | ✅ | Mirroring section |
 | Per-port rate limits | ✅ | ✅ | QoS section |
@@ -108,7 +108,7 @@ Goal: **complete switch control in-app** for software-managed features.
 - [x] **STP section** — enable, priority, timers (`stp_set` / `stp_status`)
 - [x] **Port labels** — UCI-backed custom labels per port
 - [x] DSA clsact tc fix — mirror/QoS use `ingress`/`clsact` filters (not legacy `ingress` qdisc)
-- [ ] Port isolation (bridge `isolated` where driver supports)
+- [x] Port isolation (bridge `isolated` per port, UCI persisted)
 - [x] STP toggle + bridge timers (kernel STP) — rpcd only
 - [x] Port mirroring (`tc` mirred, UCI persisted) — rpcd only
 - [x] Per-port rate limits (`tc`, UCI persisted) — rpcd only
@@ -156,6 +156,7 @@ config mirror 'mirror_lan1'
 
 - [ ] Fresh install on MT7621 device
 - [ ] Fresh install on IPQ806x device
+- [x] Fresh install on IPQ806x device (r14 verified)
 - [ ] Create VLAN, reboot, verify persistence
 - [ ] Trunk port carries tagged VLANs to upstream switch
 - [ ] Mirror rule survives reboot

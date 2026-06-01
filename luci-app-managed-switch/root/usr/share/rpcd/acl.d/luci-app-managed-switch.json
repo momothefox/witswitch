@@ -11,7 +11,8 @@
 					"get_config",
 					"mirror_list",
 					"stp_status",
-					"qos_list"
+					"qos_list",
+					"isolation_list"
 				],
 				"network.device": ["status"],
 				"network.interface": ["dump", "status"],
@@ -24,6 +25,7 @@
 				"/sys/class/net/*/operstate": ["read"],
 				"/sys/class/net/*/statistics/*": ["read"],
 				"/sys/class/net/*/bridge/*": ["read"],
+				"/sys/class/net/*/brif/*/isolated": ["read"],
 				"/sys/class/net/*/dsa/*": ["read"]
 			},
 			"uci": ["network", "managed-switch"]
@@ -33,10 +35,11 @@
 				"managed-switch": [
 					"vlan_set",
 					"vlan_del",
-				"mirror_set",
-				"mirror_del",
-				"port_label_set",
-				"stp_set",
+					"mirror_set",
+					"mirror_del",
+					"port_label_set",
+					"isolation_set",
+					"stp_set",
 					"qos_set",
 					"qos_del",
 					"set_config",
@@ -44,6 +47,9 @@
 				],
 				"network": ["reload"],
 				"uci": ["set", "delete", "add", "rename", "reorder", "commit"]
+			},
+			"file": {
+				"/sys/class/net/*/brif/*/isolated": ["write"]
 			},
 			"uci": ["network", "managed-switch"]
 		}
