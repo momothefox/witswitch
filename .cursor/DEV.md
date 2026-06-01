@@ -51,9 +51,9 @@ Package sources live under `luci-app-managed-switch/` (`Makefile`, `root/`, `htd
 ## Known issues / next work
 
 1. ~~`vlan_set`/`vlan_del` — runtime only~~ → fixed (UCI + network reload)
-2. ~~`get_ports()` — too broad~~ → fixed (DSA sysfs detection)
+2. ~~`get_ports()` — too broad~~ → fixed (DSA sysfs + qca8k mdio detection)
 3. ~~`mirror_list`/`qos_list` — broken JSON~~ → fixed
-4. VLAN matrix editor UI not yet built (read-only table today)
+4. ~~VLAN matrix editor UI~~ → Phase 1 (access/trunk matrix + save)
 5. RSTP deferred; kernel STP only
 
 ### Phase 0 — Foundation
@@ -63,13 +63,13 @@ Package sources live under `luci-app-managed-switch/` (`Makefile`, `root/`, `htd
 - [x] Default `/etc/config/managed-switch`
 - [x] VLAN persistence via UCI `bridge-vlan`
 - [x] Minimal LuCI view (port status + VLAN table)
-- [ ] Package builds in OpenWrt SDK (verify on target tree)
+- [x] Package builds in OpenWrt SDK (CI matrix, 4 targets)
 
 ### Phase 1 — MVP
 - [x] DSA-aware port discovery (not generic netdev heuristic)
 - [x] Port status dashboard (link, speed, duplex, counters)
-- [ ] VLAN matrix UI (access/trunk) backed by UCI `bridge-vlan`
-- [ ] Safe apply (warn on mgmt VLAN lockout)
+- [x] VLAN matrix UI (access/trunk) backed by UCI `bridge-vlan`
+- [x] Safe apply (warn on mgmt VLAN lockout / filtering enable)
 - [x] LuCI menu: Network → Managed Switch
 
 ### Phase 2 — L2 features

@@ -9,13 +9,13 @@ This repo builds **luci-app-managed-switch** — a LuCI web UI for DSA-based Ope
 
 ## Current state
 
-Phase 0 foundation is in place. Package is gated to MT/IPQ OpenWrt targets (ramips, mediatek, ipq40xx, ipq806x, qualcommax). See [BUILD.md](BUILD.md).
+Phase 0 foundation and Phase 1 MVP are in place (CI builds, VLAN matrix UI, safe-apply warnings). Verified on IPQ806x. See [BUILD.md](BUILD.md).
 
 ## Priority order
 
-1. VLAN matrix editor + safe-apply warnings (Phase 1 remainder)
-2. Port labels and isolation UI
-3. Polish mirror/QoS/STP tabs in LuCI
+1. Phase 2: port labels, isolation UI, mirror/QoS/STP LuCI tabs
+2. Testing checklist on IPQ806x (VLAN persist/reboot, trunk, lockout)
+3. MT7621 hardware validation
 
 ## Do not
 
