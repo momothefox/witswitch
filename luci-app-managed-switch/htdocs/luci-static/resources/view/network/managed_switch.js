@@ -24,13 +24,13 @@ var callVlanList = rpc.declare({
 var callVlanSet = rpc.declare({
 	object: 'managed-switch',
 	method: 'vlan_set',
-	expect: { result: 'ok' }
+	reject: true
 });
 
 var callVlanDel = rpc.declare({
 	object: 'managed-switch',
 	method: 'vlan_del',
-	expect: { result: 'ok' }
+	reject: true
 });
 
 var callBridgesList = rpc.declare({
@@ -46,7 +46,7 @@ var callGetConfig = rpc.declare({
 var callSetConfig = rpc.declare({
 	object: 'managed-switch',
 	method: 'set_config',
-	expect: { result: 'ok' }
+	reject: true
 });
 
 function vlanHasMembers(matrix, vid) {
@@ -368,9 +368,10 @@ return view.extend({
 		}).then(function() {
 			return callVlanDel({ bridge: bridge, vid: Number(vid) });
 		}).then(function() {
-			doRemove();
-			if (self.data.bridges[bridge])
-				self.data.bridges[bridge].vlan_filtering = false;
+			return self.waitForNetwork(1500);
+		}).then(function() {
+			return self.refreshMatrixFromServer();
+		}).then(function() {
 			ui.addNotification(null, E('p', {}, _('VLAN %s removed.').format(vid)), 'info');
 		}).catch(function(err) {
 			if (err && err.message === 'cancelled')
@@ -386,6 +387,28 @@ return view.extend({
 		var parent = wrap.parentNode;
 		var next = this.renderVlanMatrix(this.data);
 		parent.replaceChild(next, wrap);
+	},
+
+	refreshMatrixFromServer: function() {
+		var self = this;
+		var bridge = this.data.config.bridge || 'br-lan';
+
+		return Promise.all([
+			callVlanList(bridge),
+			callBridgesList()
+		]).then(function(res) {
+			self.data.vlans = res[0].vlans || {};
+			self.data.bridges = res[1].bridges || {};
+			self.data.matrix = buildMatrix(self.data.vlans, self.data.switchPorts);
+			self.data.origVids = self.data.matrix.vids.slice();
+			self.rerenderVlanMatrix();
+		});
+	},
+
+	waitForNetwork: function(ms) {
+		return new Promise(function(resolve) {
+			window.setTimeout(resolve, ms || 2000);
+		});
 	},
 
 	checkSafeApply: function() {
@@ -555,13 +578,17 @@ return view.extend({
 			return !vlanHasMembers(self.data.matrix, vid);
 		});
 
-		if (empty.length) {
+		if (empty.length === self.data.matrix.vids.length && self.data.matrix.vids.length) {
 			ui.addNotification(null, E('p', {}, [
-				_('Assign at least one port (Access or Trunk) for VLAN(s): %s, then Save & Apply.')
-					.format(empty.join(', '))
+				_('Assign at least one port (Access or Trunk) for each VLAN before saving.')
 			]), 'danger');
-			return Promise.resolve();
+			return Promise.reject(new Error('validation'));
 		}
+
+		if (empty.length)
+			ui.addNotification(null, E('p', {}, [
+				_('Skipping VLAN(s) with no ports assigned: %s').format(empty.join(', '))
+			]), 'warning');
 
 		var warnings = self.checkSafeApply();
 		var confirm = warnings.length
@@ -577,16 +604,10 @@ return view.extend({
 			}
 			return self.saveSettings();
 		}).then(function() {
-			return self.load();
-		}).then(function(data) {
-			self.data = data;
-			self.data.origVids = self.data.matrix.vids.slice();
-			self.rerenderVlanMatrix();
-			if (self.data.bridges[self.data.config.bridge || 'br-lan'])
-				self.data.bridges[self.data.config.bridge || 'br-lan'].vlan_filtering =
-					self.data.matrix.vids.some(function(vid) {
-						return vlanHasMembers(self.data.matrix, vid);
-					});
+			return self.waitForNetwork(2000);
+		}).then(function() {
+			return self.refreshMatrixFromServer();
+		}).then(function() {
 			ui.addNotification(null, E('p', {}, _('VLAN configuration saved. Network reloaded.')), 'info');
 		}).catch(function(err) {
 			if (err && err.message === 'cancelled') {
