@@ -2,6 +2,32 @@
 
 OpenWrt LuCI package (`luci-app-managed-switch`) that turns DSA-based MT/IPQ devices into managed L2 switches with a switch-admin UI.
 
+## Product principle: one app for all switch control
+
+**All switch-related L2 options for DSA ports must be configurable from this app** (Network → Managed Switch). Users should not need stock LuCI **Network → Devices**, shell `bridge`/`tc`/`ethtool`, or board-specific tools for day-to-day switch admin.
+
+| Area | Backend (ubus) | LuCI UI | Notes |
+|------|----------------|---------|-------|
+| Port discovery / status | ✅ | ✅ | link, speed, duplex, counters |
+| VLAN matrix (access/trunk) | ✅ | ✅ | UCI `bridge-vlan` |
+| VLAN filtering enable/disable | ✅ | ✅ | auto with last VLAN add/remove |
+| Management VLAN (warn only) | ✅ | ✅ | does not move router IP |
+| Port labels | partial (UCI) | ❌ | Phase 2 |
+| Port admin up/down | ❌ | ❌ | Phase 2 |
+| Port isolation | ❌ | ❌ | bridge `isolated` — Phase 2 |
+| STP / bridge timers | ✅ | ❌ | Phase 2 tab |
+| Port mirroring (SPAN) | ✅ | ❌ | `tc` mirred — Phase 2 tab |
+| Per-port rate limits | ✅ | ❌ | `tc` — Phase 2 tab |
+| ethtool stats / link modes | ❌ | ❌ | Phase 2 (dep: ethtool) |
+| Storm control | ❌ | ❌ | driver-dependent — Phase 3 |
+| IGMP snooping | ❌ | ❌ | Phase 3 |
+| 802.1X / LLDP / SNMP | ❌ | ❌ | Phase 3 |
+| LACP / hardware QoS | ❌ | ❌ | Phase 3 / ASIC |
+
+When adding a feature: **rpcd method + UCI persistence + init.d restore + LuCI section** — not backend-only, not LuCI-only.
+
+**Out of app scope (v1):** WiFi, WAN routing, firewall, DHCP — those stay in stock LuCI. **In scope:** anything that configures the built-in Ethernet switch/DSA user ports (`lan*`, `wan`, …).
+
 ## Target platforms
 
 | Family | OpenWrt targets | DSA driver |
@@ -72,12 +98,18 @@ Package sources live under `luci-app-managed-switch/` (`Makefile`, `root/`, `htd
 - [x] Safe apply (warn on mgmt VLAN lockout / filtering enable)
 - [x] LuCI menu: Network → Managed Switch
 
-### Phase 2 — L2 features
-- [ ] Port labels / descriptions
+### Phase 2 — L2 features (backend exists → need LuCI tabs)
+
+Goal: **complete switch control in-app** for software-managed features.
+
+- [ ] **Ports tab** — labels, admin up/down, link mode (ethtool where supported)
+- [ ] **Mirroring tab** — SPAN source/dest/direction (`mirror_set` / `mirror_del`)
+- [ ] **QoS tab** — ingress/egress rate limits (`qos_set` / `qos_del`)
+- [ ] **STP tab** — enable, priority, timers (`stp_set` / `stp_status`)
 - [ ] Port isolation (bridge `isolated` where driver supports)
-- [x] STP toggle + bridge timers (kernel STP)
-- [x] Port mirroring (`tc` mirred, UCI persisted)
-- [x] Per-port rate limits (`tc`, UCI persisted)
+- [x] STP toggle + bridge timers (kernel STP) — rpcd only
+- [x] Port mirroring (`tc` mirred, UCI persisted) — rpcd only
+- [x] Per-port rate limits (`tc`, UCI persisted) — rpcd only
 - [x] `init.d` to restore mirror/QoS/STP on boot
 
 ### Phase 3 — Advanced (defer)

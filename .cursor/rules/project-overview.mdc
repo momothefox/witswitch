@@ -9,10 +9,11 @@ OpenWrt LuCI package for DSA-based managed switch UI on MT/IPQ devices.
 
 ## Non-negotiables
 
-1. **VLAN persistence**: Write UCI `config bridge-vlan` in `/etc/config/network`, then `network reload`. No runtime-only `bridge vlan` for config changes.
-2. **DSA-first**: Ports are netdevs (`lan1`, `lan2`). No swconfig assumptions in v1.
-3. **Two UCI domains**: `network` = bridges/VLANs; `managed-switch` = mirrors, QoS, labels, STP prefs.
-4. **Minimal scope**: Match existing OpenWrt/LuCI conventions. No over-engineering.
+1. **Single switch UI**: All DSA switch port L2 settings live in this app — every feature ships with rpcd + UCI + LuCI, not scattered across stock OpenWrt pages.
+2. **VLAN persistence**: Write UCI `config bridge-vlan` in `/etc/config/network`, then `network reload`. No runtime-only `bridge vlan` for config changes.
+3. **DSA-first**: Ports are netdevs (`lan1`, `lan2`). No swconfig assumptions in v1.
+4. **Two UCI domains**: `network` = bridges/VLANs; `managed-switch` = mirrors, QoS, labels, STP prefs.
+5. **Minimal scope**: Match existing OpenWrt/LuCI conventions. No over-engineering.
 
 ## MVP features (v1)
 
