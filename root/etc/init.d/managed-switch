@@ -1,0 +1,9 @@
+#!/bin/sh /etc/rc.common
+# Restore mirror, QoS, and STP settings after boot / network reload.
+
+START=99
+
+start() {
+	[ -x /usr/libexec/rpcd/managed-switch ] || return 0
+	/usr/libexec/rpcd/managed-switch call apply >/dev/null 2>&1
+}

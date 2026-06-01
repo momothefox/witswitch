@@ -1,0 +1,33 @@
+---
+description: LuCI frontend patterns for managed switch UI
+globs: "**/luasrc/**,**/htdocs/**,**/*.js,**/*.lua"
+alwaysApply: false
+---
+
+# LuCI UI Rules
+
+## Stack
+
+- LuCI JS views (`luci.view` / `form.Map`) — not legacy CBI unless needed
+- Controller: `luasrc/controller/managed-switch.lua`
+- Menu: Network → Managed Switch
+
+## Data flow
+
+UI calls ubus via `rpc.declare` pointing at `managed-switch` object. Do not shell out from LuCI directly.
+
+## Views (MVP)
+
+1. **Port status** — table with link/speed/duplex/stats, auto-refresh
+2. **VLAN matrix** — rows=ports, cols=VLANs; access (u*), trunk (t)
+3. **Mirroring / QoS / STP** — separate tabs or sections
+
+## Safety
+
+- Confirm before apply if management VLAN/IP may change
+- Show read-only DSA port names; allow user aliases via `managed-switch` UCI
+- Match stock LuCI styling; reuse `network` widgets where possible
+
+## Do not duplicate
+
+Stock LuCI already has bridge-vlan under Network → Devices. Our UI is switch-admin focused (port matrix, mirror, isolation) — simpler than generic device editor.

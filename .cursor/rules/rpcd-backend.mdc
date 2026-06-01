@@ -1,0 +1,37 @@
+---
+description: rpcd shell plugin patterns for managed-switch backend
+globs: "**/rpcd/**,**/managed-switch"
+alwaysApply: false
+---
+
+# rpcd Backend Rules
+
+## Structure
+
+Script at `/usr/libexec/rpcd/managed-switch`:
+- `list` — return JSON schema of methods
+- `call <method>` — read JSON args from stdin, output JSON to stdout
+
+Use `/usr/share/libubox/jshn.sh` for JSON. Exit 1 on unknown method.
+
+## Port discovery
+
+Detect DSA ports via `/sys/class/net/*/dsa/` or master relationship — not "any netdev with carrier".
+
+Skip: `lo`, `br-*`, `wlan*`, `sit*`, tunnels, `ifb*`.
+
+## VLAN methods
+
+- **Read**: parse UCI `bridge-vlan` + optional `bridge vlan show` for live state
+- **Write**: modify UCI `network`, commit, `ubus call network reload`
+- Never write VLAN config with runtime-only `bridge vlan add/del`
+
+## Mirror / QoS
+
+- Apply via `tc`; persist in `managed-switch` UCI
+- `init.d` must re-apply on boot
+- Build JSON objects correctly — avoid piping uci into while-loops that break JSON structure
+
+## STP
+
+Kernel bridge STP via sysfs only. RSTP requires `mstpd` — do not set `stp_state=2` without it.

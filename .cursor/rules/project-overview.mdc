@@ -1,0 +1,27 @@
+---
+description: Core witswitch project context and constraints
+alwaysApply: true
+---
+
+# witswitch — Project Rules
+
+OpenWrt LuCI package for DSA-based managed switch UI on MT/IPQ devices.
+
+## Non-negotiables
+
+1. **VLAN persistence**: Write UCI `config bridge-vlan` in `/etc/config/network`, then `network reload`. No runtime-only `bridge vlan` for config changes.
+2. **DSA-first**: Ports are netdevs (`lan1`, `lan2`). No swconfig assumptions in v1.
+3. **Two UCI domains**: `network` = bridges/VLANs; `managed-switch` = mirrors, QoS, labels, STP prefs.
+4. **Minimal scope**: Match existing OpenWrt/LuCI conventions. No over-engineering.
+
+## MVP features (v1)
+
+Port status, VLAN access/trunk matrix, management VLAN, basic STP, software mirror/QoS, boot persistence.
+
+## Defer to Phase 3
+
+802.1X, ASIC QoS, LACP, swconfig fallback.
+
+## Before editing
+
+Read `.cursor/DEV.md` for phase checklist and package layout target.

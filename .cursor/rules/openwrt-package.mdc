@@ -1,0 +1,36 @@
+---
+description: OpenWrt package structure and Makefile conventions
+globs: "**/Makefile,**/root/**,**/feeds/**"
+alwaysApply: false
+---
+
+# OpenWrt Package Conventions
+
+## Layout
+
+Use standard LuCI feed structure under `luci-app-managed-switch/`:
+- `Makefile` — include `feeds/luci/luci.mk`, set `LUCI_DEPENDS`
+- `root/` — files installed to target rootfs
+- `root/usr/share/luci/menu.d/` — LuCI menu entries (preferred over Lua controller)
+- `htdocs/luci-static/resources/view/` — LuCI JS views
+
+## Makefile
+
+- `LUCI_PKGARCH:=all` for LuCI apps
+- Dependencies: `+ip-bridge +tc +kmod-sched +kmod-sched-act-mirred` (not `bridge-utils`)
+- Target gate: `@(TARGET_mediatek||TARGET_ramips||TARGET_ipq40xx||TARGET_ipq806x||TARGET_qualcommax)`
+- Platform helpers: `/usr/share/witswitch/platform.sh`
+- Do not claim 802.1X in `LUCI_DESCRIPTION` until implemented
+
+## Install paths
+
+| Source | Target |
+|--------|--------|
+| `root/usr/libexec/rpcd/managed-switch` | rpcd plugin |
+| `root/usr/share/rpcd/acl.d/*.json` | ACL |
+| `root/etc/config/managed-switch` | defaults |
+| `root/usr/share/witswitch/platform.sh` | MT/IPQ detection |
+
+## UCI commits
+
+After writing UCI: `uci commit <config>` then trigger reload via ubus, not raw shell restarts.

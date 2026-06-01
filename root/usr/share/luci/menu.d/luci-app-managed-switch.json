@@ -1,0 +1,13 @@
+{
+	"admin/network/managed_switch": {
+		"title": "Managed Switch",
+		"order": 25,
+		"action": {
+			"type": "view",
+			"path": "network/managed_switch"
+		},
+		"depends": {
+			"acl": ["luci-app-managed-switch"]
+		}
+	}
+}

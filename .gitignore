@@ -1,0 +1,20 @@
+# Editor / OS
+*.swp
+*~
+.DS_Store
+.idea/
+.vscode/
+
+# OpenWrt build artifacts (local SDK tests)
+build_dir/
+staging_dir/
+tmp/
+logs/
+*.ipk
+*.apk
+bin/
+
+# Secrets
+.env
+.env.*
+*.pem

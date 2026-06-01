@@ -1,0 +1,50 @@
+{
+	"luci-app-managed-switch": {
+		"description": "Grant access for luci-app-managed-switch",
+		"read": {
+			"ubus": {
+				"managed-switch": [
+					"port_status",
+					"port_list",
+					"vlan_list",
+					"bridges_list",
+					"get_config",
+					"mirror_list",
+					"stp_status",
+					"qos_list"
+				],
+				"network.device": ["status"],
+				"network.interface": ["dump", "status"],
+				"uci": ["get"]
+			},
+			"file": {
+				"/sys/class/net/*/carrier": ["read"],
+				"/sys/class/net/*/duplex": ["read"],
+				"/sys/class/net/*/speed": ["read"],
+				"/sys/class/net/*/operstate": ["read"],
+				"/sys/class/net/*/statistics/*": ["read"],
+				"/sys/class/net/*/bridge/*": ["read"],
+				"/sys/class/net/*/dsa/*": ["read"]
+			},
+			"uci": ["network", "managed-switch"]
+		},
+		"write": {
+			"ubus": {
+				"managed-switch": [
+					"vlan_set",
+					"vlan_del",
+					"mirror_set",
+					"mirror_del",
+					"stp_set",
+					"qos_set",
+					"qos_del",
+					"set_config",
+					"apply"
+				],
+				"network": ["reload"],
+				"uci": ["set", "delete", "add", "rename", "reorder", "commit"]
+			},
+			"uci": ["network", "managed-switch"]
+		}
+	}
+}
