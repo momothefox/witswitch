@@ -2,6 +2,8 @@
 
 OpenWrt LuCI package (`luci-app-managed-switch`) that turns DSA-based MT/IPQ devices into managed L2 switches with a switch-admin UI.
 
+LuCI shows **how-to** steps under each section; full feature reference for developers: [APP-REFERENCE.md](APP-REFERENCE.md).
+
 ## Product principle: one app for all switch control
 
 **All switch-related L2 options for DSA ports must be configurable from this app** (Network → Managed Switch). Users should not need stock LuCI **Network → Devices**, shell `bridge`/`tc`/`ethtool`, or board-specific tools for day-to-day switch admin.
@@ -24,7 +26,7 @@ OpenWrt LuCI package (`luci-app-managed-switch`) that turns DSA-based MT/IPQ dev
 | Broadcast storm control | ✅ | ✅ | tc flower per port |
 | LLDP neighbors | ✅ | ✅ | lldpd on DSA ports |
 | Storm control (multicast/unicast) | ❌ | ❌ | driver-dependent — Phase 3 |
-| 802.1X / LLDP / SNMP | ❌ | ❌ | Phase 3 |
+| 802.1X / SNMP | ❌ skipped | ❌ skipped | out of scope |
 | LACP / hardware QoS | ❌ | ❌ | Phase 3 / ASIC |
 
 When adding a feature: **rpcd method + UCI persistence + init.d restore + LuCI section** — not backend-only, not LuCI-only.
@@ -117,10 +119,10 @@ Goal: **complete switch control in-app** for software-managed features.
 - [x] Per-port rate limits (`tc`, UCI persisted) — rpcd only
 - [x] `init.d` to restore mirror/QoS/STP on boot
 
-### Phase 3 — Advanced (in progress)
-- [x] **LLDP neighbors** — lldpd on DSA ports, neighbor table in LuCI
-- 802.1X via hostapd
-- SNMP
+### Phase 3 — Advanced
+- [x] **LLDP neighbors** — lldpd on DSA ports, neighbor table in LuCI (`+lldpd` in `LUCI_DEPENDS`)
+- ~~802.1X via hostapd~~ — **skipped** (out of scope)
+- ~~SNMP~~ — **skipped** (out of scope)
 - Hardware mirror / ASIC QoS (driver-specific)
 - Multi-device smoke tests (MT7621, filogic, IPQ40xx)
 - swconfig fallback for older boards

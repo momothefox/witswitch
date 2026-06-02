@@ -8,7 +8,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-managed-switch
 PKG_VERSION:=1.0.0
-PKG_RELEASE:=20
+PKG_RELEASE:=24
 PKG_MAINTAINER:=witswitch contributors
 PKG_LICENSE:=GPL-2.0-or-later
 

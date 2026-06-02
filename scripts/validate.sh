@@ -50,6 +50,10 @@ grep -q '+kmod-sched-flower' luci-app-managed-switch/Makefile
 grep -q '+lldpd' luci-app-managed-switch/Makefile
 sh -n scripts/sdk-build.sh
 sh -n scripts/sdk-entrypoint.sh
+sh -n scripts/production-test.sh
+sh -n scripts/deploy-package.sh
+sh -n scripts/run-production.sh
+sh -n scripts/ui-verify.sh
 
 echo "==> rpcd list schema"
 if [ -f /usr/share/libubox/jshn.sh ] && command -v jq >/dev/null 2>&1; then

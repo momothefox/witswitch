@@ -18,7 +18,7 @@ Phase 0–2 complete on IPQ806x + MT7621 (r19). **r20:** LLDP neighbors (Phase 3
 1. **Test r13** on IPQ806x (VLAN + mirror/QoS/STP UI)
 2. **Phase 2 remainder** — port labels, isolation, ethtool link/stats
 3. MT7621 hardware validation
-4. Phase 3 only on request (802.1X, IGMP, LLDP, ASIC features)
+4. Phase 3: LLDP done; **802.1X and SNMP skipped** (out of scope)
 
 ## Do not
 

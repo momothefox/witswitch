@@ -189,6 +189,114 @@ var callLldpSet = rpc.declare({
 	reject: true
 });
 
+function howToList(steps) {
+	return E('ol', { 'class': 'cbi-section-desc', 'style': 'margin:0.5em 0 0 1.5em' },
+		steps.map(function(s) { return E('li', {}, [ s ]); }));
+}
+
+/* How-to steps shown under each section. Full reference: .cursor/APP-REFERENCE.md */
+function renderSectionHelp(sectionId, steps) {
+	return E('div', {
+		'class': 'ms-section-help',
+		'id': 'ms-help-' + sectionId,
+		'style': 'margin-bottom:0.5em'
+	}, [ howToList(steps) ]);
+}
+
+/* Short how-to steps only — full reference in .cursor/APP-REFERENCE.md */
+function howToSettings() {
+	return [
+		_('Optional: set Management VLAN to the VLAN ID you use for router access (lockout warnings only; does not change the IP).'),
+		_('Use Save & Apply at the bottom of the page when saving VLAN or management VLAN changes.')
+	];
+}
+
+function howToPortStatus() {
+	return [
+		_('Use this table to check link, speed, duplex, and packet counters (refreshes every 5 seconds).'),
+		_('To rename ports, use Port Labels. To disable a port, use Port Control.')
+	];
+}
+
+function howToPortLabels() {
+	return [
+		_('Enter a display name for each port and click Save labels.'),
+		_('Labels appear in Port Status only; they do not rename interfaces or change VLANs.')
+	];
+}
+
+function howToPortControl() {
+	return [
+		_('Check Admin up for ports that should be active; uncheck to bring a port administratively down.'),
+		_('Click Apply port admin. Avoid disabling wan or your only management port without alternate access.')
+	];
+}
+
+function howToVlanMatrix() {
+	return [
+		_('Enter a VLAN ID (1–4094) and click Add VLAN to add a column.'),
+		_('For each port and VLAN: Access = untagged (client port); Trunk = tagged (uplink to another switch).'),
+		_('Assign at least one port per VLAN, then click Save & Apply at the page bottom.'),
+		_('Read the confirmation dialog carefully — wrong VLANs can disconnect LuCI. Keep serial or alternate access ready.')
+	];
+}
+
+function howToMirroring() {
+	return [
+		_('Choose source port, destination (monitor) port, and direction, then click Add mirror.'),
+		_('Connect your analyzer PC to the destination port. Click × to remove a mirror.')
+	];
+}
+
+function howToQos() {
+	return [
+		_('Select a port, set Ingress and/or Egress limit in kbit/s (0 = no limit in that direction).'),
+		_('Optionally set Burst (kB), then click Apply limit. Click × to remove a limit.')
+	];
+}
+
+function howToIsolation(bridge) {
+	return [
+		_('Check Isolated for ports on %s that must not exchange traffic with other bridge ports.').format(bridge),
+		_('Click Apply isolation. Isolated ports can still use hairpin on the same port if the driver allows it.')
+	];
+}
+
+function howToDhcpGuard() {
+	return [
+		_('Enable DHCP guard, then mark Trusted only ports where a legitimate DHCP server is connected.'),
+		_('All other ports block rogue DHCP replies. Click Apply DHCP guard.')
+	];
+}
+
+function howToIgmp() {
+	return [
+		_('Enable IGMP snooping to reduce multicast flooding on the bridge.'),
+		_('Enable IGMP querier only if no other querier exists on the LAN. Click Apply IGMP settings.')
+	];
+}
+
+function howToStorm() {
+	return [
+		_('Check Limit broadcast for ports that need storm protection.'),
+		_('Set Rate (kbit/s) per port (default 512 when enabled). Click Apply storm control.')
+	];
+}
+
+function howToLldp() {
+	return [
+		_('Enable LLDP, adjust TX interval if needed, click Apply LLDP.'),
+		_('Click Refresh neighbors to update the table after links come up.')
+	];
+}
+
+function howToStp() {
+	return [
+		_('Enable STP when the bridge may have loops (multiple paths between switches).'),
+		_('Adjust Priority and timers if needed (values are centiseconds: 1500 = 15 s). Click Apply STP.')
+	];
+}
+
 function vlanHasMembers(matrix, vid) {
 	var modes = matrix.cells[vid] || {};
 	for (var port in modes) {
@@ -359,9 +467,7 @@ return view.extend({
 			]));
 
 		return E('div', { 'id': 'port-labels-wrap' }, [
-			E('p', { 'class': 'cbi-section-desc' }, [
-				_('Custom labels for switch ports (display only; stored in managed-switch UCI).')
-			]),
+			renderSectionHelp('port-labels', howToPortLabels()),
 			E('table', { 'class': 'table', 'id': 'port-labels-table' }, [
 				E('tr', { 'class': 'tr table-titles' }, [
 					E('th', { 'class': 'th' }, [_('Port')]),
@@ -447,9 +553,7 @@ return view.extend({
 			]));
 
 		return E('div', { 'id': 'port-control-wrap' }, [
-			E('p', { 'class': 'cbi-section-desc' }, [
-				_('Admin up/down via ip link. Supported link modes from ethtool (read-only).')
-			]),
+			renderSectionHelp('port-control', howToPortControl()),
 			E('table', { 'class': 'table', 'id': 'port-control-table' }, [
 				E('tr', { 'class': 'tr table-titles' }, [
 					E('th', { 'class': 'th' }, [_('Port')]),
@@ -616,9 +720,7 @@ return view.extend({
 			]));
 
 		return E('div', { 'id': 'vlan-matrix-wrap' }, [
-			E('p', { 'class': 'cbi-section-desc' }, [
-				_('Access = untagged (PVID). Trunk = tagged member. Assign at least one port per VLAN, then use Save & Apply.')
-			]),
+			renderSectionHelp('vlan-matrix', howToVlanMatrix()),
 			E('table', { 'class': 'table', 'id': 'vlan-matrix' }, rows),
 			E('div', { 'class': 'cbi-page-actions' }, [
 				E('div', { 'class': 'left' }, [
@@ -1106,9 +1208,7 @@ return view.extend({
 			]));
 
 		return E('div', { 'id': 'mirror-section-wrap' }, [
-			E('p', { 'class': 'cbi-section-desc' }, [
-				_('SPAN port mirroring via tc mirred. Source traffic is copied to the destination port.')
-			]),
+			renderSectionHelp('mirroring', howToMirroring()),
 			E('table', { 'class': 'table', 'id': 'mirror-table' }, [
 				E('tr', { 'class': 'tr table-titles' }, [
 					E('th', { 'class': 'th' }, [_('Source')]),
@@ -1172,9 +1272,7 @@ return view.extend({
 			]));
 
 		return E('div', { 'id': 'qos-section-wrap' }, [
-			E('p', { 'class': 'cbi-section-desc' }, [
-				_('Software rate limits via tc (kbit/s). 0 disables that direction.')
-			]),
+			renderSectionHelp('qos', howToQos()),
 			E('table', { 'class': 'table', 'id': 'qos-table' }, [
 				E('tr', { 'class': 'tr table-titles' }, [
 					E('th', { 'class': 'th' }, [_('Port')]),
@@ -1253,9 +1351,7 @@ return view.extend({
 			]));
 
 		return E('div', { 'id': 'isolation-section-wrap' }, [
-			E('p', { 'class': 'cbi-section-desc' }, [
-				_('Isolated ports on %s cannot forward L2 traffic to other bridge ports (hairpin to same port still allowed).').format(bridge)
-			]),
+			renderSectionHelp('isolation', howToIsolation(bridge)),
 			E('table', { 'class': 'table', 'id': 'isolation-table' }, [
 				E('tr', { 'class': 'tr table-titles' }, [
 					E('th', { 'class': 'th' }, [_('Port')]),
@@ -1387,14 +1483,11 @@ return view.extend({
 
 		return E('div', { 'id': 'security-section-wrap' }, [
 			E('p', { 'class': 'cbi-section-desc' }, [
-				_('Software L2 security (driver-agnostic). Blocks rogue DHCP on untrusted ports, optimizes multicast, and limits broadcast storms.')
+				E('strong', {}, [_('Runtime capabilities:')]), ' ', capParts.join(' · ')
 			]),
-			E('p', { 'class': 'cbi-section-desc' }, capParts.join(' · ')),
 
 			E('h4', {}, [_('DHCP Guard (rogue server block)')]),
-			E('p', { 'class': 'cbi-section-desc' }, [
-				_('Drop DHCP server replies (UDP 67/547) forwarded from untrusted ports. The router DHCP server on %s is unaffected. Mark a port trusted only if an authorized DHCP server is connected there.').format(bridge)
-			]),
+			renderSectionHelp('dhcp-guard', howToDhcpGuard()),
 			E('div', { 'class': 'cbi-value' }, [
 				E('label', { 'class': 'cbi-value-title' }, [_('Enable DHCP guard')]),
 				E('div', { 'class': 'cbi-value-field' }, [
@@ -1421,9 +1514,7 @@ return view.extend({
 			]),
 
 			E('h4', {}, [_('IGMP Snooping')]),
-			E('p', { 'class': 'cbi-section-desc' }, [
-				_('Linux bridge multicast snooping reduces flooded multicast on %s. Enable querier only if no other IGMP querier exists on the LAN.').format(bridge)
-			]),
+			renderSectionHelp('igmp', howToIgmp()),
 			E('div', { 'class': 'cbi-value' }, [
 				E('label', { 'class': 'cbi-value-title' }, [_('IGMP snooping')]),
 				E('div', { 'class': 'cbi-value-field' }, [
@@ -1455,9 +1546,7 @@ return view.extend({
 			]),
 
 			E('h4', {}, [_('Broadcast Storm Control')]),
-			E('p', { 'class': 'cbi-section-desc' }, [
-				_('Per-port software rate limit for broadcast frames (tc flower). Default 512 kbit/s when enabled.')
-			]),
+			renderSectionHelp('storm', howToStorm()),
 			E('table', { 'class': 'table', 'id': 'storm-table' }, [
 				E('tr', { 'class': 'tr table-titles' }, [
 					E('th', { 'class': 'th' }, [_('Port')]),
@@ -1603,10 +1692,12 @@ return view.extend({
 			]));
 
 		return E('div', { 'id': 'lldp-section-wrap' }, [
+			renderSectionHelp('lldp', howToLldp()),
 			E('p', { 'class': 'cbi-section-desc' }, [
+				E('strong', {}, [_('Daemon status:')]), ' ',
 				available
-					? _('LLDP neighbor discovery on DSA switch ports via lldpd. Daemon status: %s').format(running ? _('running') : _('stopped'))
-					: _('lldpd is not installed (should be pulled in as a package dependency).')
+					? (running ? _('running') : _('stopped'))
+					: _('lldpd not installed — install luci-app-managed-switch with LLDP dependency')
 			]),
 			E('div', { 'class': 'cbi-value' }, [
 				E('label', { 'class': 'cbi-value-title' }, [_('LLDP enabled')]),
@@ -1704,9 +1795,7 @@ return view.extend({
 		var enabled = Number(stp.stp_state) === 1;
 
 		return E('div', { 'id': 'stp-section-wrap' }, [
-			E('p', { 'class': 'cbi-section-desc' }, [
-				_('Kernel bridge STP for %s. Timer values are in centiseconds (1500 = 15 s).').format(bridge)
-			]),
+			renderSectionHelp('stp', howToStp()),
 			E('div', { 'class': 'cbi-value' }, [
 				E('label', { 'class': 'cbi-value-title' }, [_('STP enabled')]),
 				E('div', { 'class': 'cbi-value-field' }, [
@@ -1930,11 +2019,8 @@ return view.extend({
 
 		return E('div', { 'class': 'cbi-map', 'id': 'managed-switch-map' }, [
 			E('h2', {}, [_('Managed Switch')]),
-			E('div', { 'class': 'cbi-section-desc' }, [
-				_('Switch-admin view for DSA ports on MediaTek and Qualcomm IPQ targets.')
-			]),
 
-			E('div', { 'class': 'cbi-section' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ms-platform' }, [
 				E('h3', {}, [_('Platform')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					E('p', {}, [
@@ -1942,16 +2028,21 @@ return view.extend({
 						platform || _('Unknown'),
 						data.config.switch_family ? (' (' + data.config.switch_family + ')') : ''
 					]),
+					data.config.dsa_driver ?
+						E('p', {}, [
+							E('strong', {}, [_('DSA driver:')]), ' ', data.config.dsa_driver
+						]) : '',
 					data.config.target_supported === false ?
 						E('p', { 'class': 'alert-message warning' }, [
-							_('This target may not be a supported MT/IPQ DSA platform.')
+							_('This target may not be a supported MT/IPQ DSA platform. Features may not work correctly.')
 						]) : ''
 				])
 			]),
 
-			E('div', { 'class': 'cbi-section' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ms-settings' }, [
 				E('h3', {}, [_('Settings')]),
 				E('div', { 'class': 'cbi-section-node' }, [
+					renderSectionHelp('settings', howToSettings()),
 					E('div', { 'class': 'cbi-value' }, [
 						E('label', { 'class': 'cbi-value-title' }, [_('Bridge')]),
 						E('div', { 'class': 'cbi-value-field' }, [ bridge ])
@@ -1967,10 +2058,7 @@ return view.extend({
 								'max': '4094',
 								'placeholder': _('optional'),
 								'value': data.config.mgmt_vlan || ''
-							}),
-							E('div', { 'class': 'cbi-value-description' }, [
-								_('Used for lockout warnings only; does not move the router IP automatically.')
-							])
+							})
 						])
 					]),
 					E('p', {}, [
@@ -1982,70 +2070,71 @@ return view.extend({
 				])
 			]),
 
-			E('div', { 'class': 'cbi-section' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ms-port-status' }, [
 				E('h3', {}, [_('Port Status')]),
 				E('div', { 'class': 'cbi-section-node' }, [
+					renderSectionHelp('port-status', howToPortStatus()),
 					this.renderPortTable(data.ports)
 				])
 			]),
 
-			E('div', { 'class': 'cbi-section' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ms-port-labels' }, [
 				E('h3', {}, [_('Port Labels')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderPortLabelsSection(data)
 				])
 			]),
 
-			E('div', { 'class': 'cbi-section' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ms-port-control' }, [
 				E('h3', {}, [_('Port Control')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderPortControlSection(data)
 				])
 			]),
 
-			E('div', { 'class': 'cbi-section' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ms-vlan-matrix' }, [
 				E('h3', {}, [_('VLAN Matrix')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderVlanMatrix(data)
 				])
 			]),
 
-			E('div', { 'class': 'cbi-section' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ms-mirroring' }, [
 				E('h3', {}, [_('Port Mirroring')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderMirrorSection(data)
 				])
 			]),
 
-			E('div', { 'class': 'cbi-section' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ms-qos' }, [
 				E('h3', {}, [_('Rate Limits (QoS)')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderQosSection(data)
 				])
 			]),
 
-			E('div', { 'class': 'cbi-section' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ms-isolation' }, [
 				E('h3', {}, [_('Port Isolation')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderIsolationSection(data)
 				])
 			]),
 
-			E('div', { 'class': 'cbi-section' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ms-l2-security' }, [
 				E('h3', {}, [_('L2 Security')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderSecuritySection(data)
 				])
 			]),
 
-			E('div', { 'class': 'cbi-section' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ms-lldp' }, [
 				E('h3', {}, [_('LLDP Neighbors')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderLldpSection(data)
 				])
 			]),
 
-			E('div', { 'class': 'cbi-section' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ms-stp' }, [
 				E('h3', {}, [_('Spanning Tree (STP)')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderStpSection(data)
