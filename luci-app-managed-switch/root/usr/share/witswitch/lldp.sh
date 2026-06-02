@@ -6,7 +6,8 @@ lldp_available() {
 }
 
 lldp_running() {
-	pgrep -x lldpd >/dev/null 2>&1
+	[ -S /var/run/lldpd.socket ] 2>/dev/null && return 0
+	pgrep -f lldpd >/dev/null 2>&1
 }
 
 lldp_kv_get() {
