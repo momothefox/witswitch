@@ -172,6 +172,23 @@ var callStormSet = rpc.declare({
 	reject: true
 });
 
+var callLldpStatus = rpc.declare({
+	object: 'managed-switch',
+	method: 'lldp_status'
+});
+
+var callLldpNeighbors = rpc.declare({
+	object: 'managed-switch',
+	method: 'lldp_neighbors'
+});
+
+var callLldpSet = rpc.declare({
+	object: 'managed-switch',
+	method: 'lldp_set',
+	params: ['enabled', 'tx_interval'],
+	reject: true
+});
+
 function vlanHasMembers(matrix, vid) {
 	var modes = matrix.cells[vid] || {};
 	for (var port in modes) {
@@ -285,7 +302,9 @@ return view.extend({
 				callSecurityCaps(),
 				callDhcpGuardGet(bridge),
 				callMulticastGet(bridge),
-				callStormList()
+				callStormList(),
+				callLldpStatus(),
+				callLldpNeighbors()
 			]).then(function(extra) {
 				var vlans = extra[0];
 				var matrix = buildMatrix(vlans.vlans || {}, switchPorts);
@@ -306,7 +325,9 @@ return view.extend({
 					dhcpGuard: extra[3] || {},
 					multicast: extra[4] || {},
 					storm: (extra[5] && extra[5].ports) || {},
-					stormBackend: (extra[5] && extra[5].backend) || 'none'
+					stormBackend: (extra[5] && extra[5].backend) || 'none',
+					lldp: extra[6] || {},
+					lldpNeighbors: extra[7] || {}
 				};
 			});
 		});
@@ -1048,6 +1069,8 @@ return view.extend({
 			next = this.renderIsolationSection(this.data);
 		else if (name === 'security')
 			next = this.renderSecuritySection(this.data);
+		else if (name === 'lldp')
+			next = this.renderLldpSection(this.data);
 		else
 			next = this.renderStpSection(this.data);
 		parent.replaceChild(next, wrap);
@@ -1540,6 +1563,140 @@ return view.extend({
 		});
 	},
 
+	renderLldpSection: function(data) {
+		var self = this;
+		var lldp = data.lldp || {};
+		var neighbors = data.lldpNeighbors || {};
+		var ports = data.switchPorts || {};
+		var portData = neighbors.ports || {};
+		var rows = [];
+		var available = lldp.available !== false;
+		var running = !!neighbors.running || !!lldp.running;
+		var enabled = !!lldp.enabled;
+
+		ports.forEach(function(name) {
+			var plist = (portData[name] && portData[name].neighbors) || [];
+			if (!Array.isArray(plist))
+				plist = Object.keys(plist).map(function(k) { return plist[k]; });
+			if (!plist.length) {
+				rows.push(E('tr', { 'class': 'tr' }, [
+					E('td', { 'class': 'td' }, [ E('strong', {}, [ name ]) ]),
+					E('td', { 'class': 'td', 'colspan': '5' }, [_('No neighbor')])
+				]));
+				return;
+			}
+			plist.forEach(function(n, idx) {
+				rows.push(E('tr', { 'class': 'tr' }, [
+					E('td', { 'class': 'td' }, [ idx === 0 ? E('strong', {}, [ name ]) : '' ]),
+					E('td', { 'class': 'td' }, [ n.sysname || n.chassis_id || '\u2014' ]),
+					E('td', { 'class': 'td' }, [ n.port_id || '\u2014' ]),
+					E('td', { 'class': 'td' }, [ n.chassis_id || '\u2014' ]),
+					E('td', { 'class': 'td' }, [ n.via || 'LLDP' ]),
+					E('td', { 'class': 'td' }, [ n.age || '\u2014' ])
+				]));
+			});
+		});
+
+		if (!rows.length)
+			rows.push(E('tr', { 'class': 'tr' }, [
+				E('td', { 'class': 'td', 'colspan': '6' }, [_('No switch ports available')])
+			]));
+
+		return E('div', { 'id': 'lldp-section-wrap' }, [
+			E('p', { 'class': 'cbi-section-desc' }, [
+				available
+					? _('LLDP neighbor discovery on DSA switch ports via lldpd. Daemon status: %s').format(running ? _('running') : _('stopped'))
+					: _('lldpd is not installed (should be pulled in as a package dependency).')
+			]),
+			E('div', { 'class': 'cbi-value' }, [
+				E('label', { 'class': 'cbi-value-title' }, [_('LLDP enabled')]),
+				E('div', { 'class': 'cbi-value-field' }, [
+					E('input', {
+						'type': 'checkbox',
+						'id': 'lldp-enabled',
+						'checked': enabled ? 'checked' : null,
+						'disabled': !available ? 'disabled' : null
+					})
+				])
+			]),
+			E('div', { 'class': 'cbi-value' }, [
+				E('label', { 'class': 'cbi-value-title' }, [_('TX interval (sec)')]),
+				E('div', { 'class': 'cbi-value-field' }, [
+					E('input', {
+						'class': 'cbi-input-text',
+						'id': 'lldp-tx-interval',
+						'type': 'text',
+						'inputmode': 'numeric',
+						'size': '5',
+						'value': String(lldp.tx_interval != null ? lldp.tx_interval : 30),
+						'disabled': !available ? 'disabled' : null
+					})
+				])
+			]),
+			E('div', { 'class': 'cbi-page-actions' }, [
+				E('button', {
+					'class': 'btn cbi-button-action',
+					'type': 'button',
+					'click': ui.createHandlerFn(self, self.handleLldpApply),
+					'disabled': !available ? 'disabled' : null
+				}, [ _('Apply LLDP') ]),
+				' ',
+				E('button', {
+					'class': 'btn cbi-button',
+					'type': 'button',
+					'click': ui.createHandlerFn(self, self.handleLldpRefresh)
+				}, [ _('Refresh neighbors') ])
+			]),
+			E('table', { 'class': 'table', 'id': 'lldp-neighbors-table' }, [
+				E('tr', { 'class': 'tr table-titles' }, [
+					E('th', { 'class': 'th' }, [_('Port')]),
+					E('th', { 'class': 'th' }, [_('Neighbor')]),
+					E('th', { 'class': 'th' }, [_('Remote port')]),
+					E('th', { 'class': 'th' }, [_('Chassis ID')]),
+					E('th', { 'class': 'th' }, [_('Via')]),
+					E('th', { 'class': 'th' }, [_('Age')])
+				])
+			].concat(rows))
+		]);
+	},
+
+	handleLldpApply: function(ev) {
+		if (ev)
+			ev.preventDefault();
+
+		var self = this;
+		var enabledEl = document.querySelector('#lldp-enabled');
+		var intervalEl = document.querySelector('#lldp-tx-interval');
+		var enabled = !!(enabledEl && enabledEl.checked);
+		var tx = intervalEl ? parseInt(intervalEl.value, 10) : 30;
+		if (isNaN(tx) || tx < 1)
+			tx = 30;
+
+		return callLldpSet(enabled, tx).then(function() {
+			return Promise.all([ callLldpStatus(), callLldpNeighbors() ]);
+		}).then(function(res) {
+			self.data.lldp = res[0] || {};
+			self.data.lldpNeighbors = res[1] || {};
+			self.rerenderFeatureSection('lldp');
+			ui.addNotification(null, E('p', {}, _('LLDP settings applied.')), 'info');
+		}).catch(function(err) {
+			ui.addNotification(null, E('p', {}, _('LLDP failed: %s').format(err)), 'danger');
+		});
+	},
+
+	handleLldpRefresh: function(ev) {
+		if (ev)
+			ev.preventDefault();
+
+		var self = this;
+		return callLldpNeighbors().then(function(res) {
+			self.data.lldpNeighbors = res || {};
+			self.rerenderFeatureSection('lldp');
+		}).catch(function(err) {
+			ui.addNotification(null, E('p', {}, _('LLDP refresh failed: %s').format(err)), 'danger');
+		});
+	},
+
 	renderStpSection: function(data) {
 		var self = this;
 		var bridge = data.config.bridge || 'br-lan';
@@ -1878,6 +2035,13 @@ return view.extend({
 				E('h3', {}, [_('L2 Security')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderSecuritySection(data)
+				])
+			]),
+
+			E('div', { 'class': 'cbi-section' }, [
+				E('h3', {}, [_('LLDP Neighbors')]),
+				E('div', { 'class': 'cbi-section-node' }, [
+					this.renderLldpSection(data)
 				])
 			]),
 

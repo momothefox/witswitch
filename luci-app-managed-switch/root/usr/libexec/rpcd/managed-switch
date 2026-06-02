@@ -52,6 +52,7 @@ get_ports() {
 }
 
 . /usr/share/witswitch/security.sh
+. /usr/share/witswitch/lldp.sh
 
 # ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -216,6 +217,12 @@ cmd_list() {
     "port": "String",
     "enabled": "Boolean",
     "rate_kbps": "Integer"
+  },
+  "lldp_status": {},
+  "lldp_neighbors": {},
+  "lldp_set": {
+    "enabled": "Boolean",
+    "tx_interval": "Integer"
   },
   "apply": {}
 }
@@ -785,6 +792,7 @@ cmd_apply() {
 	apply_port_admin
 	apply_stp
 	apply_security
+	apply_lldp
 	echo '{"result":"ok"}'
 }
 
@@ -1132,6 +1140,71 @@ cmd_storm_set() {
 	echo '{"result":"ok"}'
 }
 
+cmd_lldp_status() {
+	local enabled tx_interval avail run
+
+	avail=0
+	lldp_available && avail=1
+	run=0
+	lldp_running && run=1
+
+	enabled=$(uci -q get managed-switch.lldp_settings.enabled 2>/dev/null)
+	tx_interval=$(uci -q get managed-switch.lldp_settings.tx_interval 2>/dev/null)
+	[ -z "$tx_interval" ] && tx_interval=30
+
+	json_init
+	json_add_boolean "available" "$avail"
+	json_add_boolean "running" "$run"
+	json_add_boolean "enabled" "${enabled:-0}"
+	json_add_int "tx_interval" "$tx_interval"
+	json_dump
+}
+
+cmd_lldp_neighbors() {
+	if ! lldp_available || ! lldp_running; then
+		json_init
+		json_add_boolean "running" "0"
+		json_add_object "ports"
+		json_close_object
+		json_dump
+		return 0
+	fi
+
+	lldp_neighbors_json || {
+		json_init
+		json_add_boolean "running" "1"
+		json_add_object "ports"
+		json_close_object
+		json_dump
+	}
+}
+
+cmd_lldp_set() {
+	local enabled tx_interval val
+
+	json_load "$(cat)"
+	json_get_var enabled enabled
+	json_get_var tx_interval tx_interval
+
+	if [ "$enabled" = "true" ] || [ "$enabled" = "1" ]; then
+		val=1
+	else
+		val=0
+	fi
+
+	lldp_available || json_error "lldpd not installed"
+
+	uci -q delete managed-switch.lldp_settings 2>/dev/null
+	uci set managed-switch.lldp_settings='lldp'
+	uci set managed-switch.lldp_settings.enabled="$val"
+	[ -z "$tx_interval" ] && tx_interval=30
+	uci set managed-switch.lldp_settings.tx_interval="$tx_interval"
+	uci commit managed-switch
+
+	apply_lldp
+	echo '{"result":"ok"}'
+}
+
 # ─── dispatch ───────────────────────────────────────────────────────────────
 
 case "$1" in
@@ -1167,6 +1240,9 @@ case "$1" in
 			multicast_set) cmd_multicast_set ;;
 			storm_list)    cmd_storm_list ;;
 			storm_set)     cmd_storm_set ;;
+			lldp_status)   cmd_lldp_status ;;
+			lldp_neighbors) cmd_lldp_neighbors ;;
+			lldp_set)      cmd_lldp_set ;;
 			apply)         cmd_apply ;;
 			*) json_error "unknown method" ;;
 		esac

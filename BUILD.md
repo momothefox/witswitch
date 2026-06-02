@@ -114,7 +114,8 @@ All runtime packages are declared in `LUCI_DEPENDS` (`luci-app-managed-switch/Ma
 | `kmod-nft-bridge` | nftables bridge table (DHCP guard) |
 | `nftables-json` | `nft` userspace |
 | `ebtables-legacy` | DHCP guard fallback (no nft bridge) |
+| `lldpd` | LLDP neighbor discovery on switch ports |
 
-Transitive deps (e.g. `kmod-nft-core` via `nftables-json`, `libmnl` via `tc-full`) are pulled in by opkg automatically.
+Transitive deps (e.g. `kmod-nft-core` via `nftables-json`, `libmnl` via `tc-full`, `libevent2` via `lldpd`) are pulled in by opkg automatically.
 
 Target support is documented in the package description; use `menuconfig` on MT/IPQ DSA boards (not legacy swconfig targets).

@@ -8,7 +8,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-managed-switch
 PKG_VERSION:=1.0.0
-PKG_RELEASE:=19
+PKG_RELEASE:=20
 PKG_MAINTAINER:=witswitch contributors
 PKG_LICENSE:=GPL-2.0-or-later
 
@@ -16,7 +16,7 @@ LUCI_TITLE:=Managed Switch (DSA)
 LUCI_DESCRIPTION:=Switch-admin web interface for DSA switches on MediaTek \
 	(ramips/mt7621, mediatek) and Qualcomm IPQ (ipq40xx, ipq806x, qualcommax) \
 	platforms. VLAN management, port status, mirroring, STP, software QoS, \
-	DHCP guard, IGMP snooping, and broadcast storm control. \
+	DHCP guard, IGMP snooping, broadcast storm control, and LLDP neighbors. \
 	Requires kernel DSA (not swconfig).
 
 # All runtime dependencies — auto-selected in menuconfig and installed by opkg.
@@ -30,6 +30,7 @@ LUCI_DESCRIPTION:=Switch-admin web interface for DSA switches on MediaTek \
 #  kmod-nft-bridge          DHCP guard (nftables bridge family)
 #  nftables-json            nft userspace (required with kmod-nft-bridge)
 #  ebtables-legacy          DHCP guard fallback when nft bridge is unavailable
+#  lldpd                    LLDP neighbor discovery on switch ports
 LUCI_DEPENDS:= \
 	+luci-base \
 	+rpcd \
@@ -41,7 +42,8 @@ LUCI_DEPENDS:= \
 	+kmod-sched-flower \
 	+kmod-nft-bridge \
 	+nftables-json \
-	+ebtables-legacy
+	+ebtables-legacy \
+	+lldpd
 
 LUCI_PKGARCH:=all
 

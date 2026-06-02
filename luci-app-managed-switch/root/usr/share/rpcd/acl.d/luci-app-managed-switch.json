@@ -16,7 +16,9 @@
 					"security_caps",
 					"dhcp_guard_get",
 					"multicast_get",
-					"storm_list"
+					"storm_list",
+					"lldp_status",
+					"lldp_neighbors"
 				],
 				"network.device": ["status"],
 				"network.interface": ["dump", "status"],
@@ -50,6 +52,7 @@
 					"dhcp_guard_set",
 					"multicast_set",
 					"storm_set",
+					"lldp_set",
 					"set_config",
 					"apply"
 				],

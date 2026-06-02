@@ -88,6 +88,13 @@ check "storm" ubus_ok storm_set '{"port":"lan3","enabled":true,"rate_kbps":512}'
 check "storm tc" sh -c 'tc filter show dev lan3 ingress | grep -q 49153'
 check "apply" ubus_ok apply
 
+echo ">> LLDP"
+check "lldp_status" ubus_ok lldp_status
+check "lldp_set enable" ubus_ok lldp_set '{"enabled":true,"tx_interval":30}'
+check "lldp running" sh -c 'ubus call managed-switch lldp_status | jsonfilter -e @.running | grep -q true'
+check "lldp_neighbors" ubus_ok lldp_neighbors
+check "lldp_set disable" ubus_ok lldp_set '{"enabled":false,"tx_interval":30}'
+
 echo ""
 echo "========== $PASS passed, $FAIL failed =========="
 [ "$FAIL" -eq 0 ] && exit 0 || exit 1

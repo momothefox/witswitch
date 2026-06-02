@@ -10,6 +10,7 @@ for f in \
 	luci-app-managed-switch/root/usr/libexec/rpcd/managed-switch \
 	luci-app-managed-switch/root/usr/share/witswitch/platform.sh \
 	luci-app-managed-switch/root/usr/share/witswitch/security.sh \
+	luci-app-managed-switch/root/usr/share/witswitch/lldp.sh \
 	luci-app-managed-switch/root/etc/init.d/managed-switch \
 	luci-app-managed-switch/root/etc/uci-defaults/99-managed-switch
 do
@@ -46,6 +47,7 @@ grep -q 'luci-app-managed-switch' luci-app-managed-switch/Makefile
 grep -q '+nftables-json' luci-app-managed-switch/Makefile
 grep -q '+ebtables-legacy' luci-app-managed-switch/Makefile
 grep -q '+kmod-sched-flower' luci-app-managed-switch/Makefile
+grep -q '+lldpd' luci-app-managed-switch/Makefile
 sh -n scripts/sdk-build.sh
 sh -n scripts/sdk-entrypoint.sh
 

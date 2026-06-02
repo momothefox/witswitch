@@ -11,7 +11,7 @@ This repo builds **luci-app-managed-switch** — a LuCI web UI for DSA-based Ope
 
 ## Current state
 
-Phase 0–2 complete on IPQ806x (r17 full test + reboot persistence). **Phase 3 next:** 802.1X, LLDP, SNMP, multi-device smoke tests. See [`.cursor/DEV.md`](.cursor/DEV.md).
+Phase 0–2 complete on IPQ806x + MT7621 (r19). **r20:** LLDP neighbors (Phase 3). See [`.cursor/DEV.md`](.cursor/DEV.md).
 
 ## Priority order
 

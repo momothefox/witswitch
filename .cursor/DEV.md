@@ -22,6 +22,7 @@ OpenWrt LuCI package (`luci-app-managed-switch`) that turns DSA-based MT/IPQ dev
 | DHCP guard (rogue server block) | ✅ | ✅ | nft/ebtables on bridge |
 | IGMP snooping | ✅ | ✅ | bridge `multicast_snooping` |
 | Broadcast storm control | ✅ | ✅ | tc flower per port |
+| LLDP neighbors | ✅ | ✅ | lldpd on DSA ports |
 | Storm control (multicast/unicast) | ❌ | ❌ | driver-dependent — Phase 3 |
 | 802.1X / LLDP / SNMP | ❌ | ❌ | Phase 3 |
 | LACP / hardware QoS | ❌ | ❌ | Phase 3 / ASIC |
@@ -116,9 +117,10 @@ Goal: **complete switch control in-app** for software-managed features.
 - [x] Per-port rate limits (`tc`, UCI persisted) — rpcd only
 - [x] `init.d` to restore mirror/QoS/STP on boot
 
-### Phase 3 — Advanced (next)
+### Phase 3 — Advanced (in progress)
+- [x] **LLDP neighbors** — lldpd on DSA ports, neighbor table in LuCI
 - 802.1X via hostapd
-- LLDP, SNMP
+- SNMP
 - Hardware mirror / ASIC QoS (driver-specific)
 - Multi-device smoke tests (MT7621, filogic, IPQ40xx)
 - swconfig fallback for older boards
