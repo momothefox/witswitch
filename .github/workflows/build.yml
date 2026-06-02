@@ -10,7 +10,7 @@ on:
 env:
   OPENWRT_RELEASE: 24.10.2
   FEEDNAME: witswitch
-  PACKAGES: luci-app-managed-switch
+  PACKAGES: luci-app-wit-switch
   # Do not set EXTRA_FEEDS for luci — the OpenWrt 24.10 SDK feeds.conf.default already includes it.
 
 jobs:
@@ -69,7 +69,7 @@ jobs:
       - name: Collect IPK artifacts
         run: |
           mkdir -p dist
-          find bin/packages -name 'luci-app-managed-switch*.ipk' -exec cp -v {} dist/ \;
+          find bin/packages -name 'luci-app-wit-switch*.ipk' -exec cp -v {} dist/ \;
           ls -laR bin/packages/ || true
           ls -la dist/
           test -n "$(ls -A dist/*.ipk 2>/dev/null)" || (echo "No IPK produced — check build logs" && exit 1)

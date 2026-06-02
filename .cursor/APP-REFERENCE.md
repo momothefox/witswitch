@@ -12,7 +12,7 @@ User-facing LuCI shows **how-to steps** under each section. This file keeps arch
 | Feature | UCI file | Restore |
 |---------|----------|---------|
 | VLANs | `/etc/config/network` (bridge-vlan) | `network reload` on save |
-| Labels, mirror, QoS, isolation, security, LLDP, STP | `/etc/config/managed-switch` | `/etc/init.d/managed-switch` on boot |
+| Labels, mirror, QoS, isolation, security, LLDP, STP | `/etc/config/wit-switch` | `/etc/init.d/wit-switch` on boot |
 
 ## Feature notes
 
@@ -21,7 +21,7 @@ User-facing LuCI shows **how-to steps** under each section. This file keeps arch
 - Counters from kernel; Admin from `ip link`; Link/speed from sysfs/ethtool
 
 ### Port Labels
-- Display only; stored in `managed-switch` UCI
+- Display only; stored in `wit-switch` UCI
 
 ### Port Control
 - `ip link set` admin up/down; ethtool modes read-only

@@ -1,6 +1,6 @@
 # Building for MediaTek and IPQ targets
 
-`luci-app-managed-switch` is a **LuCI package** (`PKGARCH:=all`). It appears in `make menuconfig` only on DSA-capable MT and IPQ OpenWrt targets.
+`luci-app-wit-switch` is a **LuCI package** (`PKGARCH:=all`). It appears in `make menuconfig` only on DSA-capable MT and IPQ OpenWrt targets.
 
 ## Supported OpenWrt targets
 
@@ -26,7 +26,7 @@ Not supported: legacy **swconfig** targets (e.g. old `ath79` without DSA).
 cd /path/to/openwrt
 echo "src-link witswitch /path/to/witswitch" >> feeds.conf
 ./scripts/feeds update witswitch
-./scripts/feeds install luci-app-managed-switch
+./scripts/feeds install luci-app-wit-switch
 ```
 
 ## Build examples
@@ -37,9 +37,9 @@ echo "src-link witswitch /path/to/witswitch" >> feeds.conf
 make menuconfig
 # Target System  → MediaTek Ralink MIPS
 # Subtarget      → MT7621 based boards
-# LuCI → Applications → luci-app-managed-switch
+# LuCI → Applications → luci-app-wit-switch
 
-make package/luci-app-managed-switch/compile V=s
+make package/luci-app-wit-switch/compile V=s
 ```
 
 ### MediaTek — mediatek / filogic
@@ -49,7 +49,7 @@ make menuconfig
 # Target System  → MediaTek ARM
 # Subtarget      → Filogic 8x0 / 6x0
 
-make package/luci-app-managed-switch/compile V=s
+make package/luci-app-wit-switch/compile V=s
 ```
 
 ### Qualcomm — ipq806x (e.g. Netgear R7800)
@@ -58,36 +58,36 @@ make package/luci-app-managed-switch/compile V=s
 make menuconfig
 # Target System  → Qualcomm Atheros IPQ806X
 
-make package/luci-app-managed-switch/compile V=s
+make package/luci-app-wit-switch/compile V=s
 ```
 
 ### Qualcomm — ipq40xx / qualcommax
 
-Same flow — select the IPQ target, enable **luci-app-managed-switch** under LuCI → Applications, then compile.
+Same flow — select the IPQ target, enable **luci-app-wit-switch** under LuCI → Applications, then compile.
 
 ## Output
 
 IPK files land under:
 
 ```
-bin/packages/<arch>/luci/luci-app-managed-switch_*.ipk
+bin/packages/<arch>/luci/luci-app-wit-switch_*.ipk
 ```
 
 Install on device (dependencies install automatically):
 
 ```bash
 opkg update
-opkg install luci-app-managed-switch_*.ipk
+opkg install luci-app-wit-switch_*.ipk
 /etc/init.d/rpcd restart
 ```
 
-When building firmware, enable **LuCI → Applications → luci-app-managed-switch** in `menuconfig`; all runtime packages listed below are selected automatically via `LUCI_DEPENDS`.
+When building firmware, enable **LuCI → Applications → luci-app-wit-switch** in `menuconfig`; all runtime packages listed below are selected automatically via `LUCI_DEPENDS`.
 
 ## Runtime verification
 
 ```bash
-ubus call managed-switch get_config
-ubus call managed-switch port_status
+ubus call wit-switch get_config
+ubus call wit-switch port_status
 ```
 
 Expected `get_config` fields on a supported device:
@@ -99,7 +99,7 @@ Expected `get_config` fields on a supported device:
 
 ## Package dependencies
 
-All runtime packages are declared in `LUCI_DEPENDS` (`luci-app-managed-switch/Makefile`). They are **auto-installed with opkg** and **auto-selected in menuconfig** when you enable this app.
+All runtime packages are declared in `LUCI_DEPENDS` (`luci-app-wit-switch/Makefile`). They are **auto-installed with opkg** and **auto-selected in menuconfig** when you enable this app.
 
 | Package | Purpose |
 |---------|---------|

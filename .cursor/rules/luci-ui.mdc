@@ -9,12 +9,12 @@ alwaysApply: false
 ## Stack
 
 - LuCI JS views (`luci.view` / `form.Map`) — not legacy CBI unless needed
-- Controller: `luasrc/controller/managed-switch.lua`
+- Controller: `luasrc/controller/wit-switch.lua`
 - Menu: Network → Managed Switch
 
 ## Data flow
 
-UI calls ubus via `rpc.declare` pointing at `managed-switch` object. Do not shell out from LuCI directly.
+UI calls ubus via `rpc.declare` pointing at `wit-switch` object. Do not shell out from LuCI directly.
 
 ## Views (MVP)
 
@@ -25,7 +25,7 @@ UI calls ubus via `rpc.declare` pointing at `managed-switch` object. Do not shel
 ## Safety
 
 - Confirm before apply if management VLAN/IP may change
-- Show read-only DSA port names; allow user aliases via `managed-switch` UCI
+- Show read-only DSA port names; allow user aliases via `wit-switch` UCI
 - Match stock LuCI styling; reuse `network` widgets where possible
 
 ## Do not duplicate

@@ -1,0 +1,588 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: luci-app-wit-switch\n"
+"POT-Creation-Date: 2026-06-02 00:00+0000\n"
+"PO-Revision-Date: 2026-06-02 00:00+0000\n"
+"Last-Translator: witswitch contributors\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+
+msgid "Access"
+msgstr "وصول"
+
+msgid "Actions"
+msgstr "إجراءات"
+
+msgid "Add VLAN"
+msgstr "أضف VLAN"
+
+msgid "Add mirror"
+msgstr "أضف مرآة"
+
+msgid "Adjust Priority and timers if needed (values are centiseconds: 1500 = 15 s). Click Apply STP."
+msgstr "عدّل الأولوية والمؤقتات عند الحاجة (القيم بالسنتي ثانية: 1500 = 15 ث). انقر تطبيق STP."
+
+msgid "Admin"
+msgstr "إداري"
+
+msgid "Admin up"
+msgstr "تشغيل إداري"
+
+msgid "Age"
+msgstr "العمر"
+
+msgid "All other ports block rogue DHCP replies. Click Apply DHCP guard."
+msgstr "تحظر جميع المنافذ الأخرى ردود DHCP غير المصرّح بها. انقر تطبيق حارس DHCP."
+
+msgid "Apply DHCP guard"
+msgstr "تطبيق حارس DHCP"
+
+msgid "Apply IGMP settings"
+msgstr "تطبيق إعدادات IGMP"
+
+msgid "Apply LLDP"
+msgstr "تطبيق LLDP"
+
+msgid "Apply STP"
+msgstr "تطبيق STP"
+
+msgid "Apply anyway"
+msgstr "تطبيق على أي حال"
+
+msgid "Apply isolation"
+msgstr "تطبيق العزل"
+
+msgid "Apply limit"
+msgstr "تطبيق الحد"
+
+msgid "Apply port admin"
+msgstr "تطبيق إدارة المنافذ"
+
+msgid "Apply storm control"
+msgstr "تطبيق التحكم في عواصف البث"
+
+msgid "Assign at least one port (Access or Trunk) for each VLAN before saving."
+msgstr "عيّن منفذاً واحداً على الأقل (وصول أو Trunk) لكل VLAN قبل الحفظ."
+
+msgid "Assign at least one port per VLAN, then click Save & Apply at the page bottom."
+msgstr "عيّن منفذاً واحداً على الأقل لكل VLAN، ثم انقر حفظ وتطبيق في أسفل الصفحة."
+
+msgid "Both"
+msgstr "كلاهما"
+
+msgid "Bridge"
+msgstr "الجسر"
+
+msgid "Bring WAN port admin down? This may disconnect access to the router."
+msgstr "إيقاف تشغيل منفذ WAN إدارياً؟ قد ينقطع وصولك إلى الراوتر."
+
+msgid "Broadcast Storm Control"
+msgstr "التحكم في عواصف البث"
+
+msgid "Burst kB"
+msgstr "الاندفاع kB"
+
+msgid "Cancel"
+msgstr "الغاء"
+
+msgid "Chassis ID"
+msgstr "معرّف الهيكل"
+
+msgid "Check Admin up for ports that should be active; uncheck to bring a port administratively down."
+msgstr "فعّل «تشغيل إداري» للمنافذ النشطة؛ أزل التفعيل لإيقاف المنفذ إدارياً."
+
+msgid "Check Isolated for ports on %s that must not exchange traffic with other bridge ports."
+msgstr "فعّل «معزول» للمنافذ على %s التي لا يجب أن تتبادل حركة مع منافذ الجسر الأخرى."
+
+msgid "Check Limit broadcast for ports that need storm protection."
+msgstr "فعّل «حد البث» للمنافذ التي تحتاج حماية من عواصف البث."
+
+msgid "Choose source port, destination (monitor) port, and direction, then click Add mirror."
+msgstr "اختر منفذ المصدر ومنفذ الوجهة (المراقبة) والاتجاه، ثم انقر أضف مرآة."
+
+msgid "Click Apply isolation. Isolated ports can still use hairpin on the same port if the driver allows it."
+msgstr "انقر تطبيق العزل. قد تظل المنافذ المعزولة تستخدم hairpin على نفس المنفذ إذا سمح برنامج التشغيل."
+
+msgid "Click Apply port admin. Avoid disabling wan or your only management port without alternate access."
+msgstr "انقر تطبيق إدارة المنافذ. تجنّب تعطيل wan أو منفذ الإدارة الوحيد دون طريقة وصول بديلة."
+
+msgid "Click Refresh neighbors to update the table after links come up."
+msgstr "انقر تحديث الجيران لتحديث الجدول بعد اكتمال الروابط."
+
+msgid "Confirm VLAN changes"
+msgstr "تأكيد تغييرات VLAN"
+
+msgid "Connect your analyzer PC to the destination port. Click × to remove a mirror."
+msgstr "وصّل جهاز التحليل بالمنفذ الوجهة. انقر × لإزالة المرآة."
+
+msgid "DHCP Guard (rogue server block)"
+msgstr "حارس DHCP (حظر الخوادم غير المصرّح بها)"
+
+msgid "DHCP guard applied."
+msgstr "تم تطبيق حارس DHCP."
+
+msgid "DHCP guard failed: %s"
+msgstr "فشل حارس DHCP: %s"
+
+msgid "DHCP guard: %s"
+msgstr "حارس DHCP: %s"
+
+msgid "DHCP guard: unavailable (install kmod-nft-bridge or ebtables)"
+msgstr "حارس DHCP: غير متاح (ثبّت kmod-nft-bridge أو ebtables)"
+
+msgid "DSA driver:"
+msgstr "برنامج تشغيل DSA:"
+
+msgid "Daemon status:"
+msgstr "حالة الخدمة:"
+
+msgid "Delete"
+msgstr "احدف"
+
+msgid "Delete this VLAN from UCI and reload the network?"
+msgstr "حذف هذا VLAN من UCI وإعادة تحميل الشبكة؟"
+
+msgid "Destination"
+msgstr "وجهة"
+
+msgid "Destination port"
+msgstr "بوابة الوجهة"
+
+msgid "Detected:"
+msgstr "المكتشف:"
+
+msgid "Direction"
+msgstr "الاتجاه"
+
+msgid "Down"
+msgstr "معطل"
+
+msgid "Duplex"
+msgstr "ازدواج"
+
+msgid "Egress"
+msgstr "صادر"
+
+msgid "Egress kbit/s"
+msgstr "صادر kbit/s"
+
+msgid "Enable DHCP guard"
+msgstr "شغّل حارس DHCP"
+
+msgid "Enable DHCP guard, then mark Trusted only ports where a legitimate DHCP server is connected."
+msgstr "شغّل حارس DHCP، ثم علّم «موثوق» فقط على المنافذ التي يتصل بها خادم DHCP شرعي."
+
+msgid "Enable IGMP querier only if no other querier exists on the LAN. Click Apply IGMP settings."
+msgstr "شغّل مستعلم IGMP فقط إذا لم يوجد مستعلم آخر على LAN. انقر تطبيق إعدادات IGMP."
+
+msgid "Enable IGMP snooping to reduce multicast flooding on the bridge."
+msgstr "شغّل IGMP snooping لتقليل فيضان البث المتعدد على الجسر."
+
+msgid "Enable LLDP, adjust TX interval if needed, click Apply LLDP."
+msgstr "شغّل LLDP، عدّل فترة TX عند الحاجة، انقر تطبيق LLDP."
+
+msgid "Enable STP when the bridge may have loops (multiple paths between switches)."
+msgstr "شغّل STP عندما قد يحتوي الجسر على حلقات (مسارات متعددة بين أكثر من محول)."
+
+msgid "Enter a VLAN ID (1–4094) and click Add VLAN to add a column."
+msgstr "أدخل معرف VLAN (1–4094) وانقر أضف VLAN لإضافة عمود."
+
+msgid "Enter a display name for each port and click Save labels."
+msgstr "أدخل اسماً ظاهراً لكل منفذ وانقر احفظ التسميات."
+
+msgid "Enter a valid VLAN ID (1–4094)."
+msgstr "أدخل معرف VLAN صالحاً (1–4094)."
+
+msgid "Failed to remove VLAN %s: %s"
+msgstr "فشل إزالة VLAN %s: %s"
+
+msgid "For each port and VLAN: Access = untagged (client port); Trunk = tagged (uplink to another switch)."
+msgstr "لكل منفذ وVLAN: وصول = بدون وسم (منفذ عميل)؛ Trunk = مع وسم (وصلة إلى محول آخر)."
+
+msgid "Forward delay"
+msgstr "تأخير آجل"
+
+msgid "Hello time"
+msgstr "وقت Hello"
+
+msgid "IGMP Snooping"
+msgstr "IGMP Snooping"
+
+msgid "IGMP querier"
+msgstr "مستعلم IGMP"
+
+msgid "IGMP settings applied."
+msgstr "تم تطبيق إعدادات IGMP."
+
+msgid "IGMP settings failed: %s"
+msgstr "فشلت إعدادات IGMP: %s"
+
+msgid "IGMP snooping"
+msgstr "IGMP snooping"
+
+msgid "IGMP snooping: kernel bridge"
+msgstr "IGMP snooping: جسر النواة"
+
+msgid "IGMP snooping: unavailable"
+msgstr "IGMP snooping: غير متاح"
+
+msgid "Ingress"
+msgstr "وارد"
+
+msgid "Ingress kbit/s"
+msgstr "وارد kbit/s"
+
+msgid "Isolated"
+msgstr "معزول"
+
+msgid "Isolation failed: %s"
+msgstr "فشل العزل: %s"
+
+msgid "L2 Security"
+msgstr "أمان الطبقة الثانية"
+
+msgid "LLDP Neighbors"
+msgstr "جيران LLDP"
+
+msgid "LLDP enabled"
+msgstr "LLDP مفعّل"
+
+msgid "LLDP failed: %s"
+msgstr "فشل LLDP: %s"
+
+msgid "LLDP refresh failed: %s"
+msgstr "فشل تحديث LLDP: %s"
+
+msgid "LLDP settings applied."
+msgstr "تم تطبيق إعدادات LLDP."
+
+msgid "Label"
+msgstr "ملصق"
+
+msgid "Labels appear in Port Status only; they do not rename interfaces or change VLANs."
+msgstr "تظهر التسميات في حالة المنافذ فقط؛ لا تغيّر أسماء الواجهات ولا إعدادات VLAN."
+
+msgid "Limit broadcast"
+msgstr "حد البث"
+
+msgid "Link"
+msgstr "الرابط"
+
+msgid "Linked"
+msgstr "متصل"
+
+msgid "Management VLAN"
+msgstr "VLAN الإدارة"
+
+msgid "Max age"
+msgstr "العمر الأقصى"
+
+msgid "Mirror delete failed: %s"
+msgstr "فشل حذف المرآة: %s"
+
+msgid "Mirror failed: %s"
+msgstr "فشلت المرآة: %s"
+
+msgid "Mirror removed."
+msgstr "تمت إزالة المرآة."
+
+msgid "Neighbor"
+msgstr "جار"
+
+msgid "No DSA switch ports detected"
+msgstr "لم يُكتشف أي منافذ محول DSA"
+
+msgid "No VLAN changes to apply."
+msgstr "لا توجد تغييرات VLAN للتطبيق."
+
+msgid "No bridge member ports available"
+msgstr "لا توجد منافذ عضو في الجسر"
+
+msgid "No link"
+msgstr "لا يوجد رابط"
+
+msgid "No neighbor"
+msgstr "لا يوجد جار"
+
+msgid "No per-port rate limits configured"
+msgstr "لا توجد حدود سرعة لكل منفذ"
+
+msgid "No port changes to apply."
+msgstr "لا توجد تغييرات على المنافذ للتطبيق."
+
+msgid "No port mirrors configured"
+msgstr "لا توجد مرايا منافذ مُعدّة"
+
+msgid "No ports to configure."
+msgstr "لا توجد منافذ للإعداد."
+
+msgid "No ports to label."
+msgstr "لا توجد منافذ للتسمية."
+
+msgid "No switch ports available"
+msgstr "لا توجد منافذ محول متاحة"
+
+msgid "No switch ports available for VLAN assignment"
+msgstr "لا توجد منافذ محول لتعيين VLAN"
+
+msgid "Optional: set Management VLAN to the VLAN ID you use for router access (lockout warnings only; does not change the IP)."
+msgstr "اختياري: حدّد VLAN الإدارة إلى معرف VLAN الذي تستخدمه للوصول إلى الراوتر (تحذيرات فقط؛ لا يغيّر عنوان IP)."
+
+msgid "Optionally set Burst (kB), then click Apply limit. Click × to remove a limit."
+msgstr "اختيارياً حدّد الاندفاع (kB)، ثم انقر تطبيق الحد. انقر × لإزالة حد."
+
+msgid "Platform"
+msgstr "المنصة"
+
+msgid "Please review before applying:"
+msgstr "راجع قبل التطبيق:"
+
+msgid "Port"
+msgstr "المنفذ"
+
+msgid "Port %s participates only as trunk — it will not pass untagged traffic."
+msgstr "المنفذ %s يشارك كـ Trunk فقط — لن يمرّر حركة بدون وسم."
+
+msgid "Port Control"
+msgstr "التحكم بالمنافذ"
+
+msgid "Port Isolation"
+msgstr "عزل المنافذ"
+
+msgid "Port Labels"
+msgstr "تسميات المنافذ"
+
+msgid "Port Mirroring"
+msgstr "انعكاس المنافذ"
+
+msgid "Port Status"
+msgstr "حالة المنافذ"
+
+msgid "Port admin failed: %s"
+msgstr "فشلت إدارة المنفذ: %s"
+
+msgid "Port admin state applied."
+msgstr "تم تطبيق حالة إدارة المنفذ."
+
+msgid "Port isolation applied."
+msgstr "تم تطبيق عزل المنافذ."
+
+msgid "Port labels saved."
+msgstr "تم حفظ تسميات المنافذ."
+
+msgid "Port mirror saved."
+msgstr "تم حفظ مرآة المنفذ."
+
+msgid "Priority"
+msgstr "الأولوية"
+
+msgid "QoS delete failed: %s"
+msgstr "فشل حذف QoS: %s"
+
+msgid "QoS failed: %s"
+msgstr "فشل QoS: %s"
+
+msgid "RX"
+msgstr "RX"
+
+msgid "Rate (kbit/s)"
+msgstr "المعدل (kbit/s)"
+
+msgid "Rate Limits (QoS)"
+msgstr "حدود السرعة (QoS)"
+
+msgid "Rate limit removed."
+msgstr "تمت إزالة حد السرعة."
+
+msgid "Rate limit saved."
+msgstr "تم حفظ حد السرعة."
+
+msgid "Read the confirmation dialog carefully — wrong VLANs can disconnect LuCI. Keep serial or alternate access ready."
+msgstr "اقرأ مربع التأكيد بعناية — VLAN خاطئة قد تنقطع LuCI. جهّز وحدة تحكم تسلسلية أو وصولاً بديلاً."
+
+msgid "Refresh neighbors"
+msgstr "تحديث الجيران"
+
+msgid "Remote port"
+msgstr "المنفذ البعيد"
+
+msgid "Remove VLAN"
+msgstr "إزالة VLAN"
+
+msgid "Remove VLAN %s"
+msgstr "إزالة VLAN %s"
+
+msgid "Remove mirror"
+msgstr "إزالة المرآة"
+
+msgid "Remove mirror for port %s?"
+msgstr "إزالة مرآة المنفذ %s؟"
+
+msgid "Remove rate limit"
+msgstr "إزالة حد السرعة"
+
+msgid "Remove rate limit for port %s?"
+msgstr "إزالة حد السرعة للمنفذ %s؟"
+
+msgid "Root bridge ID:"
+msgstr "معرّف جسر الجذر:"
+
+msgid "Runtime capabilities:"
+msgstr "قدرات وقت التشغيل:"
+
+msgid "STP enabled"
+msgstr "STP مفعّل"
+
+msgid "STP failed: %s"
+msgstr "فشل STP: %s"
+
+msgid "STP settings applied."
+msgstr "تم تطبيق إعدادات STP."
+
+msgid "Save cancelled."
+msgstr "تم إلغاء الحفظ."
+
+msgid "Save failed: %s"
+msgstr "فشل الحفظ: %s"
+
+msgid "Save labels"
+msgstr "احفظ التسميات"
+
+msgid "Save labels failed: %s"
+msgstr "فشل حفظ التسميات: %s"
+
+msgid "Select a port, set Ingress and/or Egress limit in kbit/s (0 = no limit in that direction)."
+msgstr "اختر منفذاً، حدّد حد الوارد و/أو الصادر بـ kbit/s (0 = بلا حد في ذلك الاتجاه)."
+
+msgid "Select a port."
+msgstr "اختر منفذاً."
+
+msgid "Select source and destination ports."
+msgstr "اختر منافذ المصدر والوجهة."
+
+msgid "Set Rate (kbit/s) per port (default 512 when enabled). Click Apply storm control."
+msgstr "حدّد المعدل (kbit/s) لكل منفذ (512 افتراضياً عند التفعيل). انقر تطبيق التحكم في عواصف البث."
+
+msgid "Set at least one non-zero rate."
+msgstr "حدّد معدلاً واحداً على الأقل غير صفري."
+
+msgid "Settings"
+msgstr "الاعدادات"
+
+msgid "Skipping VLAN(s) with no ports assigned: %s"
+msgstr "تخطي VLAN بدون منافذ معيّنة: %s"
+
+msgid "Source"
+msgstr "مصدر"
+
+msgid "Source and destination must differ."
+msgstr "يجب أن يختلف المصدر عن الوجهة."
+
+msgid "Source port"
+msgstr "منفذ المصدر"
+
+msgid "Spanning Tree (STP)"
+msgstr "Spanning Tree (STP)"
+
+msgid "Speed"
+msgstr "السرعة"
+
+msgid "Storm control applied."
+msgstr "تم تطبيق التحكم في العواصف."
+
+msgid "Storm control failed: %s"
+msgstr "فشل التحكم في العواصف: %s"
+
+msgid "Storm control: %s"
+msgstr "التحكم في العواصف: %s"
+
+msgid "Storm control: unavailable (install kmod-sched-flower)"
+msgstr "التحكم في العواصف: غير متاح (ثبّت kmod-sched-flower)"
+
+msgid "Supported modes"
+msgstr "الأوضاع المدعومة"
+
+msgid "TX"
+msgstr "بث"
+
+msgid "TX interval (sec)"
+msgstr "فترة TX (ث)"
+
+msgid "The configured management VLAN %s is being removed."
+msgstr "VLAN الإدارة المُعدّ %s يُزال."
+
+msgid "This target may not be a supported MT/IPQ DSA platform. Features may not work correctly."
+msgstr "قد لا تكون هذه المنصة MT/IPQ DSA مدعومة. قد لا تعمل الميزات بشكل صحيح."
+
+msgid "To rename ports, use Port Labels. To disable a port, use Port Control."
+msgstr "لإعادة تسمية المنافذ، استخدم تسميات المنافذ. لتعطيل منفذ، استخدم التحكم بالمنافذ."
+
+msgid "Trunk"
+msgstr "Trunk"
+
+msgid "Trusted (allow DHCP server)"
+msgstr "موثوق (السماح بخادم DHCP)"
+
+msgid "Unknown"
+msgstr "مجهول"
+
+msgid "Up"
+msgstr "مفعَّل"
+
+msgid "Use Save & Apply at the bottom of the page when saving VLAN or management VLAN changes."
+msgstr "استخدم حفظ وتطبيق في أسفل الصفحة عند حفظ تغييرات VLAN أو VLAN الإدارة."
+
+msgid "Use this table to check link, speed, duplex, and packet counters (refreshes every 5 seconds)."
+msgstr "استخدم هذا الجدول للتحقق من الرابط والسرعة والازدواج وعدادات الحزم (يُحدَّث كل 5 ثوانٍ)."
+
+msgid "VLAN %d already exists."
+msgstr "VLAN %d موجود مسبقاً."
+
+msgid "VLAN %s has no access port — clients need one untagged port per VLAN."
+msgstr "VLAN %s بلا منفذ وصول — يحتاج العملاء منفذاً واحداً بدون وسم لكل VLAN."
+
+msgid "VLAN %s removed."
+msgstr "تمت إزالة VLAN %s."
+
+msgid "VLAN ID"
+msgstr "معرف VLAN"
+
+msgid "VLAN Matrix"
+msgstr "مصفوفة VLAN"
+
+msgid "VLAN configuration saved. Network reloaded."
+msgstr "تم حفظ إعداد VLAN. أُعيد تحميل الشبكة."
+
+msgid "VLAN filtering will be enabled on %s. Incorrect assignments can disconnect this LuCI session; keep serial or alternate access ready."
+msgstr "سيُفعَّل فلتر VLAN على %s. التعيينات الخاطئة قد تنقطع جلسة LuCI؛ جهّز وحدة تحكم تسلسلية أو وصولاً بديلاً."
+
+msgid "VLAN filtering: "
+msgstr "فلتر VLAN: "
+
+msgid "Via"
+msgstr "عبر"
+
+msgid "Wit-Switch"
+msgstr "المحول الذكي"
+
+msgid "disabled"
+msgstr "معطل"
+
+msgid "enabled"
+msgstr "مفعَّل"
+
+msgid "lldpd not installed — install luci-app-wit-switch with LLDP dependency"
+msgstr "lldpd غير مثبت — ثبّت luci-app-wit-switch مع تبعية LLDP"
+
+msgid "optional"
+msgstr "خياري"
+
+msgid "running"
+msgstr "يعمل"
+
+msgid "stopped"
+msgstr "متوقف"

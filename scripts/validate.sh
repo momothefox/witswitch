@@ -7,12 +7,12 @@ cd "$ROOT"
 
 echo "==> Shell syntax"
 for f in \
-	luci-app-managed-switch/root/usr/libexec/rpcd/managed-switch \
-	luci-app-managed-switch/root/usr/share/witswitch/platform.sh \
-	luci-app-managed-switch/root/usr/share/witswitch/security.sh \
-	luci-app-managed-switch/root/usr/share/witswitch/lldp.sh \
-	luci-app-managed-switch/root/etc/init.d/managed-switch \
-	luci-app-managed-switch/root/etc/uci-defaults/99-managed-switch
+	luci-app-wit-switch/root/usr/libexec/rpcd/wit-switch \
+	luci-app-wit-switch/root/usr/share/witswitch/platform.sh \
+	luci-app-wit-switch/root/usr/share/witswitch/security.sh \
+	luci-app-wit-switch/root/usr/share/witswitch/lldp.sh \
+	luci-app-wit-switch/root/etc/init.d/wit-switch \
+	luci-app-wit-switch/root/etc/uci-defaults/99-wit-switch
 do
 	[ -f "$f" ] || { echo "missing $f"; exit 1; }
 	sh -n "$f"
@@ -30,8 +30,8 @@ else
 fi
 
 for f in \
-	luci-app-managed-switch/root/usr/share/rpcd/acl.d/luci-app-managed-switch.json \
-	luci-app-managed-switch/root/usr/share/luci/menu.d/luci-app-managed-switch.json
+	luci-app-wit-switch/root/usr/share/rpcd/acl.d/luci-app-wit-switch.json \
+	luci-app-wit-switch/root/usr/share/luci/menu.d/luci-app-wit-switch.json
 do
 	if [ -n "$JSON_CHECK" ]; then
 		$JSON_CHECK "$f" >/dev/null
@@ -40,14 +40,16 @@ do
 done
 
 echo "==> Package layout"
-test -f luci-app-managed-switch/Makefile
-test -f luci-app-managed-switch/root/usr/libexec/rpcd/managed-switch
-test -f luci-app-managed-switch/htdocs/luci-static/resources/view/network/managed_switch.js
-grep -q 'luci-app-managed-switch' luci-app-managed-switch/Makefile
-grep -q '+nftables-json' luci-app-managed-switch/Makefile
-grep -q '+ebtables-legacy' luci-app-managed-switch/Makefile
-grep -q '+kmod-sched-flower' luci-app-managed-switch/Makefile
-grep -q '+lldpd' luci-app-managed-switch/Makefile
+test -f luci-app-wit-switch/Makefile
+test -f luci-app-wit-switch/root/usr/libexec/rpcd/wit-switch
+test -f luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js
+test -f luci-app-wit-switch/po/ar/wit-switch.po
+grep -q 'msgid "Wit-Switch"' luci-app-wit-switch/po/ar/wit-switch.po
+grep -q 'luci-app-wit-switch' luci-app-wit-switch/Makefile
+grep -q '+nftables-json' luci-app-wit-switch/Makefile
+grep -q '+ebtables-legacy' luci-app-wit-switch/Makefile
+grep -q '+kmod-sched-flower' luci-app-wit-switch/Makefile
+grep -q '+lldpd' luci-app-wit-switch/Makefile
 sh -n scripts/sdk-build.sh
 sh -n scripts/sdk-entrypoint.sh
 sh -n scripts/production-test.sh
@@ -57,10 +59,10 @@ sh -n scripts/ui-verify.sh
 
 echo "==> rpcd list schema"
 if [ -f /usr/share/libubox/jshn.sh ] && command -v jq >/dev/null 2>&1; then
-	luci-app-managed-switch/root/usr/libexec/rpcd/managed-switch list | jq empty
+	luci-app-wit-switch/root/usr/libexec/rpcd/wit-switch list | jq empty
 	echo "  OK rpcd list"
 else
-	grep -q 'port_status' luci-app-managed-switch/root/usr/libexec/rpcd/managed-switch
+	grep -q 'port_status' luci-app-wit-switch/root/usr/libexec/rpcd/wit-switch
 	echo "  OK rpcd list (static check, no jshn on host)"
 fi
 

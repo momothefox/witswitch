@@ -4,7 +4,7 @@ set -eu
 
 ARCH="${ARCH:?Set ARCH to the OpenWrt SDK image tag, e.g. ramips-mt7621-24.10.2}"
 FEEDNAME="${FEEDNAME:-witswitch}"
-PACKAGES="${PACKAGES:-luci-app-managed-switch}"
+PACKAGES="${PACKAGES:-luci-app-wit-switch}"
 CONTAINER="${CONTAINER:-ghcr.io/openwrt/sdk}"
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 IMAGE="witswitch-sdk:ci"
@@ -34,7 +34,7 @@ docker run --rm \
 	-e BUILD_LOG="${BUILD_LOG:-1}" \
 	"$IMAGE"
 
-if ! find "$ROOT/bin/packages" -name 'luci-app-managed-switch*.ipk' 2>/dev/null | grep -q .; then
-	echo "SDK build finished but no luci-app-managed-switch IPK was produced"
+if ! find "$ROOT/bin/packages" -name 'luci-app-wit-switch*.ipk' 2>/dev/null | grep -q .; then
+	echo "SDK build finished but no luci-app-wit-switch IPK was produced"
 	exit 1
 fi

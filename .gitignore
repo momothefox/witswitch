@@ -16,6 +16,7 @@ bin/
 
 # CI log dumps (local)
 .logs/
+ci-logs/
 
 # Secrets
 .env

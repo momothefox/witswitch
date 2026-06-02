@@ -1,6 +1,6 @@
 # witswitch
 
-OpenWrt LuCI package **luci-app-managed-switch** — a switch-admin web UI for DSA-based MediaTek and Qualcomm IPQ devices.
+OpenWrt LuCI package **luci-app-wit-switch** (**Wit-Switch**) — switch-admin web UI for DSA-based MediaTek and Qualcomm IPQ devices by Wit Solutions.
 
 ## Features
 
@@ -25,8 +25,8 @@ Add as a feed and build into your firmware, or install the `.ipk` from [GitHub A
 ```bash
 echo "src-link witswitch https://github.com/momothefox/witswitch.git" >> feeds.conf
 ./scripts/feeds update witswitch
-./scripts/feeds install luci-app-managed-switch
-make package/luci-app-managed-switch/compile V=s
+./scripts/feeds install luci-app-wit-switch
+make package/luci-app-wit-switch/compile V=s
 ```
 
 See [BUILD.md](BUILD.md) for per-target `menuconfig` examples.
@@ -58,6 +58,9 @@ git push -u origin main
 
 ## Development
 
+- [USER-GUIDE.md](USER-GUIDE.md) — what the app does (for end users)
+- [USER-GUIDE.ar.md](USER-GUIDE.ar.md) — دليل المستخدم (عربي)
+- [CAPABILITIES.md](CAPABILITIES.md) — full technical feature list
 - [BUILD.md](BUILD.md) — build instructions
 - [.cursor/DEV.md](.cursor/DEV.md) — architecture and phase checklist
 - [AGENTS.md](AGENTS.md) — agent entry point

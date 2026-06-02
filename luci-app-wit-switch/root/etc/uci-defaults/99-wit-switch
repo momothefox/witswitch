@@ -1,0 +1,28 @@
+#!/bin/sh
+# First-boot defaults and upgrade migration for wit-switch on MT/IPQ DSA targets.
+
+# Upgrade from luci-app-managed-switch (rename)
+if [ -f /etc/config/managed-switch ] && [ ! -f /etc/config/wit-switch ]; then
+	cp /etc/config/managed-switch /etc/config/wit-switch
+fi
+/etc/init.d/managed-switch disable 2>/dev/null
+/etc/init.d/managed-switch stop 2>/dev/null
+
+[ -f /etc/config/wit-switch ] || exit 0
+
+. /usr/share/witswitch/platform.sh 2>/dev/null || true
+
+if ! uci -q get wit-switch.settings.bridge >/dev/null 2>&1; then
+	uci set wit-switch.settings.bridge='br-lan'
+fi
+
+if witswitch_target_supported 2>/dev/null; then
+	uci set wit-switch.settings.target="$(witswitch_openwrt_target)"
+	uci set wit-switch.settings.switch_family="$(witswitch_switch_family)"
+	uci set wit-switch.settings.dsa_driver="$(witswitch_dsa_driver)"
+fi
+
+uci commit wit-switch
+/etc/init.d/wit-switch enable 2>/dev/null
+
+exit 0

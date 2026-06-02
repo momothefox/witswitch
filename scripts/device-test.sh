@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run on an OpenWrt DSA device with luci-app-managed-switch installed.
+# Run on an OpenWrt DSA device with luci-app-wit-switch installed.
 # Usage: ssh root@device 'sh -s' < scripts/device-test.sh
 set -u
 
@@ -17,7 +17,7 @@ check() {
 
 ubus_ok() {
 	method="$1"; json="${2:-{}}"
-	out=$(ubus call managed-switch "$method" "$json" 2>&1) || return 1
+	out=$(ubus call wit-switch "$method" "$json" 2>&1) || return 1
 	echo "$out" | grep -q '"error"' && return 1
 	return 0
 }
@@ -36,8 +36,8 @@ check "security_caps" ubus_ok security_caps
 echo ">> Port label"
 check "port_label_set" ubus_ok port_label_set '{"port":"lan1","label":"test"}'
 check "port_label readback" sh -c \
-	'ubus call managed-switch port_status | jsonfilter -e @.ports.lan1.label | grep -q test'
-ubus call managed-switch port_label_set '{"port":"lan1","label":""}' >/dev/null
+	'ubus call wit-switch port_status | jsonfilter -e @.ports.lan1.label | grep -q test'
+ubus call wit-switch port_label_set '{"port":"lan1","label":""}' >/dev/null
 
 echo ">> Port admin"
 check "admin down" ubus_ok port_admin_set '{"port":"lan4","admin_up":false}'
@@ -51,7 +51,7 @@ echo ">> VLAN"
 check "vlan_set" ubus_ok vlan_set \
 	'{"bridge":"br-lan","vid":10,"tagged_ports":"lan2","access_ports":"lan1"}'
 check "vlan_list" sh -c \
-	'ubus call managed-switch vlan_list "{\"bridge\":\"br-lan\"}" | grep -q "br-lan_10"'
+	'ubus call wit-switch vlan_list "{\"bridge\":\"br-lan\"}" | grep -q "br-lan_10"'
 check "vlan_del" ubus_ok vlan_del '{"bridge":"br-lan","vid":10}'
 
 echo ">> Isolation"
@@ -91,7 +91,7 @@ check "apply" ubus_ok apply
 echo ">> LLDP"
 check "lldp_status" ubus_ok lldp_status
 check "lldp_set enable" ubus_ok lldp_set '{"enabled":true,"tx_interval":30}'
-check "lldp running" sh -c 'ubus call managed-switch lldp_status | jsonfilter -e @.running | grep -q true'
+check "lldp running" sh -c 'ubus call wit-switch lldp_status | jsonfilter -e @.running | grep -q true'
 check "lldp_neighbors" ubus_ok lldp_neighbors
 check "lldp_set disable" ubus_ok lldp_set '{"enabled":false,"tx_interval":30}'
 

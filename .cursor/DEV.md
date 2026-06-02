@@ -1,6 +1,6 @@
 # witswitch — Development Guide
 
-OpenWrt LuCI package (`luci-app-managed-switch`) that turns DSA-based MT/IPQ devices into managed L2 switches with a switch-admin UI.
+OpenWrt LuCI package (`luci-app-wit-switch`) that turns DSA-based MT/IPQ devices into managed L2 switches with a switch-admin UI.
 
 LuCI shows **how-to** steps under each section; full feature reference for developers: [APP-REFERENCE.md](APP-REFERENCE.md).
 
@@ -51,10 +51,10 @@ See [BUILD.md](../BUILD.md) for per-target `make menuconfig` examples.
 ```
 LuCI UI (switch-centric)
     ↓ ubus
-rpcd plugin: /usr/libexec/rpcd/managed-switch
+rpcd plugin: /usr/libexec/rpcd/wit-switch
     ↓
 /etc/config/network     ← VLANs, bridges (source of truth)
-/etc/config/managed-switch ← mirrors, QoS, STP prefs, port labels
+/etc/config/wit-switch ← mirrors, QoS, STP prefs, port labels
     ↓
 netifd reload + init.d restore hooks
     ↓
@@ -67,7 +67,7 @@ Linux bridge + DSA drivers (mt7530, qca8k)
 
 ```
 witswitch/                          # feed root (src-link target)
-├── luci-app-managed-switch/        # OpenWrt package directory
+├── luci-app-wit-switch/        # OpenWrt package directory
 │   ├── Makefile
 │   ├── root/
 │   ├── htdocs/
@@ -77,7 +77,7 @@ witswitch/                          # feed root (src-link target)
 └── README.md
 ```
 
-Package sources live under `luci-app-managed-switch/` (`Makefile`, `root/`, `htdocs/`).
+Package sources live under `luci-app-wit-switch/` (`Makefile`, `root/`, `htdocs/`).
 
 ## Known issues / next work
 
@@ -91,7 +91,7 @@ Package sources live under `luci-app-managed-switch/` (`Makefile`, `root/`, `htd
 - [x] `.cursor/` dev instructions
 - [x] Restructure into OpenWrt feed layout
 - [x] rpcd install + ubus registration
-- [x] Default `/etc/config/managed-switch`
+- [x] Default `/etc/config/wit-switch`
 - [x] VLAN persistence via UCI `bridge-vlan`
 - [x] Minimal LuCI view (port status + VLAN table)
 - [x] Package builds in OpenWrt SDK (CI matrix, 4 targets)
@@ -147,7 +147,7 @@ config bridge-vlan 'vlan10'
     list ports 'lan3:t'
 ```
 
-### Extended config (managed-switch)
+### Extended config (wit-switch)
 ```
 config globals 'settings'
     option bridge 'br-switch'
@@ -180,8 +180,8 @@ config mirror 'mirror_lan1'
 # Add this repo as a custom feed, then:
 echo "src-link witswitch /path/to/witswitch" >> feeds.conf
 ./scripts/feeds update witswitch
-./scripts/feeds install luci-app-managed-switch
-make package/luci-app-managed-switch/compile V=s
+./scripts/feeds install luci-app-wit-switch
+make package/luci-app-wit-switch/compile V=s
 ```
 
 ## References

@@ -8,8 +8,8 @@ alwaysApply: false
 
 ## Layout
 
-Use standard LuCI feed structure under `luci-app-managed-switch/`:
-- Feed repo links at root; package lives in `luci-app-managed-switch/` subdirectory
+Use standard LuCI feed structure under `luci-app-wit-switch/`:
+- Feed repo links at root; package lives in `luci-app-wit-switch/` subdirectory
 - `Makefile` — include `feeds/luci/luci.mk`, set `LUCI_DEPENDS` (minimal for SDK; runtime deps in BUILD.md)
 - `root/` — files installed to target rootfs
 - `root/usr/share/luci/menu.d/` — LuCI menu entries (preferred over Lua controller)
@@ -27,9 +27,9 @@ Use standard LuCI feed structure under `luci-app-managed-switch/`:
 
 | Source | Target |
 |--------|--------|
-| `root/usr/libexec/rpcd/managed-switch` | rpcd plugin |
+| `root/usr/libexec/rpcd/wit-switch` | rpcd plugin |
 | `root/usr/share/rpcd/acl.d/*.json` | ACL |
-| `root/etc/config/managed-switch` | defaults |
+| `root/etc/config/wit-switch` | defaults |
 | `root/usr/share/witswitch/platform.sh` | MT/IPQ detection |
 
 ## UCI commits

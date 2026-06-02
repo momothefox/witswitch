@@ -1,6 +1,6 @@
 # Agent instructions
 
-This repo builds **luci-app-managed-switch** — a LuCI web UI for DSA-based OpenWrt devices (MediaTek, Qualcomm IPQ).
+This repo builds **luci-app-wit-switch** (**Wit-Switch**) — a LuCI web UI for DSA-based OpenWrt devices (MediaTek, Qualcomm IPQ) by Wit Solutions.
 
 ## Start here
 

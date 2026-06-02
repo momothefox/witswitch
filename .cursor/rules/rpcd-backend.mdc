@@ -1,6 +1,6 @@
 ---
-description: rpcd shell plugin patterns for managed-switch backend
-globs: "**/rpcd/**,**/managed-switch"
+description: rpcd shell plugin patterns for wit-switch backend
+globs: "**/rpcd/**,**/wit-switch"
 alwaysApply: false
 ---
 
@@ -8,7 +8,7 @@ alwaysApply: false
 
 ## Structure
 
-Script at `/usr/libexec/rpcd/managed-switch`:
+Script at `/usr/libexec/rpcd/wit-switch`:
 - `list` — return JSON schema of methods
 - `call <method>` — read JSON args from stdin, output JSON to stdout
 
@@ -28,7 +28,7 @@ Skip: `lo`, `br-*`, `wlan*`, `sit*`, tunnels, `ifb*`.
 
 ## Mirror / QoS
 
-- Apply via `tc`; persist in `managed-switch` UCI
+- Apply via `tc`; persist in `wit-switch` UCI
 - `init.d` must re-apply on boot
 - Build JSON objects correctly — avoid piping uci into while-loops that break JSON structure
 

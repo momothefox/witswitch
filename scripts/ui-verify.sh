@@ -14,7 +14,7 @@ bad() { FAIL=$((FAIL+1)); echo "  FAIL: $1"; }
 rpc() {
 	method="$1"
 	json="${2:-{}}"
-	out=$(ubus call managed-switch "$method" "$json" 2>&1) || { echo "$out"; return 1; }
+	out=$(ubus call wit-switch "$method" "$json" 2>&1) || { echo "$out"; return 1; }
 	echo "$out" | grep -q '"error"' && { echo "$out"; return 1; }
 	echo "$out"
 	return 0
@@ -42,22 +42,22 @@ rpc lldp_neighbors >/dev/null && ok "load: lldp_neighbors" || bad "load: lldp_ne
 
 echo ""
 echo ">> LuCI assets"
-[ -f /www/luci-static/resources/view/network/managed_switch.js ] || bad "managed_switch.js missing"
+[ -f /www/luci-static/resources/view/network/wit_switch.js ] || bad "wit_switch.js missing"
 for sec in renderPortTable renderPortLabelsSection renderPortControlSection \
 	renderVlanMatrix renderMirrorSection renderQosSection renderIsolationSection \
 	renderSecuritySection renderLldpSection renderStpSection; do
-	grep -q "$sec" /www/luci-static/resources/view/network/managed_switch.js 2>/dev/null && \
+	grep -q "$sec" /www/luci-static/resources/view/network/wit_switch.js 2>/dev/null && \
 		ok "JS: $sec" || bad "JS: $sec"
 done
-grep -q 'ms-section-help' /www/luci-static/resources/view/network/managed_switch.js 2>/dev/null && \
+grep -q 'ms-section-help' /www/luci-static/resources/view/network/wit_switch.js 2>/dev/null && \
 	ok "JS: section how-to" || bad "JS: section how-to"
-[ -f /usr/share/luci/menu.d/luci-app-managed-switch.json ] && ok "LuCI menu" || bad "LuCI menu"
+[ -f /usr/share/luci/menu.d/luci-app-wit-switch.json ] && ok "LuCI menu" || bad "LuCI menu"
 
 echo ""
 echo ">> Package deps"
-opkg list-installed luci-app-managed-switch 2>/dev/null | grep -q . && ok "package installed" || bad "package missing"
+opkg list-installed luci-app-wit-switch 2>/dev/null | grep -q . && ok "package installed" || bad "package missing"
 opkg list-installed lldpd 2>/dev/null | grep -q . && ok "lldpd installed" || bad "lldpd missing"
-if opkg info luci-app-managed-switch 2>/dev/null | grep Depends | grep -q lldpd; then
+if opkg info luci-app-wit-switch 2>/dev/null | grep Depends | grep -q lldpd; then
 	ok "IPK Depends: lldpd"
 elif opkg list-installed lldpd 2>/dev/null | grep -q .; then
 	ok "lldpd present (deploy path; install r24+ IPK for opkg meta)"
