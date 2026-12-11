@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.2] — 2026-12-11
+
+### Changed
+
+- Source polish for upstream LuCI: drop dev-only comments, `ms-*` DOM ids renamed to `ws-*`, RPC helpers use `const`, package `README.md`, maintainer email.
+- **Audit:** comment/whitespace-only edits in shell and Makefile; no functional code removed (verified via `git diff` on package tree).
+
 ## [1.0.1] — 2026-12-11
 
 ### Fixed

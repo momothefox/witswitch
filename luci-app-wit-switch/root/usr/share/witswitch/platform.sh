@@ -1,7 +1,5 @@
 #!/bin/sh
-# Platform helpers for MediaTek and Qualcomm IPQ DSA targets.
 
-# OpenWrt target tuple, e.g. ramips/mt7621 or ipq806x/generic
 witswitch_openwrt_target() {
 	local board subtarget
 
@@ -18,7 +16,6 @@ witswitch_openwrt_target() {
 	echo "unknown"
 }
 
-# Switch silicon family: mtk | qca | unknown
 witswitch_switch_family() {
 	local target
 
@@ -41,7 +38,6 @@ witswitch_switch_family_probe() {
 	esac
 }
 
-# Switch driver bound to a netdev (qca8k on mdio_bus, mt7530, classic DSA, …)
 witswitch_port_driver() {
 	local port="$1" link
 
@@ -58,7 +54,6 @@ witswitch_is_switch_driver() {
 	return 1
 }
 
-# Return 0 when $port is a switch user port (not CPU/conduit or bridge/wifi)
 witswitch_is_dsa_port() {
 	local port="$1" driver
 
@@ -68,7 +63,6 @@ witswitch_is_dsa_port() {
 	witswitch_is_switch_driver "$driver"
 }
 
-# DSA driver module name when detectable
 witswitch_dsa_driver() {
 	local port driver
 
@@ -97,7 +91,6 @@ witswitch_dsa_driver() {
 	echo "unknown"
 }
 
-# Return 0 when running on a supported MT/IPQ OpenWrt target
 witswitch_target_supported() {
 	local target family
 
@@ -112,7 +105,6 @@ witswitch_target_supported() {
 	[ "$family" = "mtk" ] || [ "$family" = "qca" ]
 }
 
-# Human-readable platform label for UI
 witswitch_platform_label() {
 	local family target driver
 

@@ -1,5 +1,4 @@
 #!/bin/sh
-# LLDP helpers for DSA switch ports via lldpd (driver-agnostic).
 
 lldp_available() {
 	command -v lldpd >/dev/null 2>&1 && command -v lldpctl >/dev/null 2>&1

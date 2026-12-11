@@ -1,7 +1,6 @@
 #!/bin/sh
-# First-boot defaults and upgrade migration for wit-switch on MT/IPQ DSA targets.
 
-# Upgrade from luci-app-managed-switch (rename)
+# Migrate legacy managed-switch config
 if [ -f /etc/config/managed-switch ] && [ ! -f /etc/config/wit-switch ]; then
 	cp /etc/config/managed-switch /etc/config/wit-switch
 fi

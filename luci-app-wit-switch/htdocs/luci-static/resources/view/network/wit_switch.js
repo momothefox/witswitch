@@ -1,3 +1,5 @@
+/* Wit-Switch — managed L2 UI for DSA bridge ports (VLAN matrix, mirror, QoS, STP, security, LLDP). */
+
 'use strict';
 'require dom';
 'require poll';
@@ -5,184 +7,184 @@
 'require ui';
 'require view';
 
-var callPortStatus = rpc.declare({
+const callPortStatus = rpc.declare({
 	object: 'wit-switch',
 	method: 'port_status'
 });
 
-var callPortList = rpc.declare({
+const callPortList = rpc.declare({
 	object: 'wit-switch',
 	method: 'port_list'
 });
 
-var callVlanList = rpc.declare({
+const callVlanList = rpc.declare({
 	object: 'wit-switch',
 	method: 'vlan_list',
 	params: ['bridge']
 });
 
-var callVlanSet = rpc.declare({
+const callVlanSet = rpc.declare({
 	object: 'wit-switch',
 	method: 'vlan_set',
 	params: ['bridge', 'vid', 'tagged_ports', 'access_ports'],
 	reject: true
 });
 
-var callVlanDel = rpc.declare({
+const callVlanDel = rpc.declare({
 	object: 'wit-switch',
 	method: 'vlan_del',
 	params: ['bridge', 'vid'],
 	reject: true
 });
 
-var callBridgesList = rpc.declare({
+const callBridgesList = rpc.declare({
 	object: 'wit-switch',
 	method: 'bridges_list'
 });
 
-var callGetConfig = rpc.declare({
+const callGetConfig = rpc.declare({
 	object: 'wit-switch',
 	method: 'get_config'
 });
 
-var callSetConfig = rpc.declare({
+const callSetConfig = rpc.declare({
 	object: 'wit-switch',
 	method: 'set_config',
 	params: ['bridge', 'mgmt_vlan'],
 	reject: true
 });
 
-var callMirrorList = rpc.declare({
+const callMirrorList = rpc.declare({
 	object: 'wit-switch',
 	method: 'mirror_list'
 });
 
-var callMirrorSet = rpc.declare({
+const callMirrorSet = rpc.declare({
 	object: 'wit-switch',
 	method: 'mirror_set',
 	params: ['source', 'dest', 'direction'],
 	reject: true
 });
 
-var callMirrorDel = rpc.declare({
+const callMirrorDel = rpc.declare({
 	object: 'wit-switch',
 	method: 'mirror_del',
 	params: ['source'],
 	reject: true
 });
 
-var callQosList = rpc.declare({
+const callQosList = rpc.declare({
 	object: 'wit-switch',
 	method: 'qos_list'
 });
 
-var callQosSet = rpc.declare({
+const callQosSet = rpc.declare({
 	object: 'wit-switch',
 	method: 'qos_set',
 	params: ['port', 'rate_ingress', 'rate_egress', 'burst'],
 	reject: true
 });
 
-var callQosDel = rpc.declare({
+const callQosDel = rpc.declare({
 	object: 'wit-switch',
 	method: 'qos_del',
 	params: ['port'],
 	reject: true
 });
 
-var callStpStatus = rpc.declare({
+const callStpStatus = rpc.declare({
 	object: 'wit-switch',
 	method: 'stp_status'
 });
 
-var callStpSet = rpc.declare({
+const callStpSet = rpc.declare({
 	object: 'wit-switch',
 	method: 'stp_set',
 	params: ['bridge', 'enabled', 'priority', 'forward_delay', 'hello_time', 'max_age'],
 	reject: true
 });
 
-var callPortLabelSet = rpc.declare({
+const callPortLabelSet = rpc.declare({
 	object: 'wit-switch',
 	method: 'port_label_set',
 	params: ['port', 'label'],
 	reject: true
 });
 
-var callIsolationList = rpc.declare({
+const callIsolationList = rpc.declare({
 	object: 'wit-switch',
 	method: 'isolation_list',
 	params: ['bridge']
 });
 
-var callIsolationSet = rpc.declare({
+const callIsolationSet = rpc.declare({
 	object: 'wit-switch',
 	method: 'isolation_set',
 	params: ['bridge', 'port', 'isolated'],
 	reject: true
 });
 
-var callPortAdminSet = rpc.declare({
+const callPortAdminSet = rpc.declare({
 	object: 'wit-switch',
 	method: 'port_admin_set',
 	params: ['port', 'admin_up'],
 	reject: true
 });
 
-var callSecurityCaps = rpc.declare({
+const callSecurityCaps = rpc.declare({
 	object: 'wit-switch',
 	method: 'security_caps'
 });
 
-var callDhcpGuardGet = rpc.declare({
+const callDhcpGuardGet = rpc.declare({
 	object: 'wit-switch',
 	method: 'dhcp_guard_get',
 	params: ['bridge']
 });
 
-var callDhcpGuardSet = rpc.declare({
+const callDhcpGuardSet = rpc.declare({
 	object: 'wit-switch',
 	method: 'dhcp_guard_set',
 	params: ['bridge', 'enabled', 'trusted_ports'],
 	reject: true
 });
 
-var callMulticastGet = rpc.declare({
+const callMulticastGet = rpc.declare({
 	object: 'wit-switch',
 	method: 'multicast_get',
 	params: ['bridge']
 });
 
-var callMulticastSet = rpc.declare({
+const callMulticastSet = rpc.declare({
 	object: 'wit-switch',
 	method: 'multicast_set',
 	params: ['bridge', 'snooping', 'querier'],
 	reject: true
 });
 
-var callStormList = rpc.declare({
+const callStormList = rpc.declare({
 	object: 'wit-switch',
 	method: 'storm_list'
 });
 
-var callStormSet = rpc.declare({
+const callStormSet = rpc.declare({
 	object: 'wit-switch',
 	method: 'storm_set',
 	params: ['port', 'enabled', 'rate_kbps'],
 	reject: true
 });
 
-var callLldpStatus = rpc.declare({
+const callLldpStatus = rpc.declare({
 	object: 'wit-switch',
 	method: 'lldp_status'
 });
 
-var callLldpNeighbors = rpc.declare({
+const callLldpNeighbors = rpc.declare({
 	object: 'wit-switch',
 	method: 'lldp_neighbors'
 });
 
-var callLldpSet = rpc.declare({
+const callLldpSet = rpc.declare({
 	object: 'wit-switch',
 	method: 'lldp_set',
 	params: ['enabled', 'tx_interval'],
@@ -194,16 +196,14 @@ function howToList(steps) {
 		steps.map(function(s) { return E('li', {}, [ s ]); }));
 }
 
-/* How-to steps shown under each section. Full reference: .cursor/APP-REFERENCE.md */
 function renderSectionHelp(sectionId, steps) {
 	return E('div', {
-		'class': 'ms-section-help',
-		'id': 'ms-help-' + sectionId,
+		'class': 'ws-section-help',
+		'id': 'ws-help-' + sectionId,
 		'style': 'margin-bottom:0.5em'
 	}, [ howToList(steps) ]);
 }
 
-/* Short how-to steps only — full reference in .cursor/APP-REFERENCE.md */
 function howToSettings() {
 	return [
 		_('Optional: set Management VLAN to the VLAN ID you use for router access (lockout warnings only; does not change the IP).'),
@@ -2020,7 +2020,7 @@ return view.extend({
 		return E('div', { 'class': 'cbi-map', 'id': 'wit-switch-map' }, [
 			E('h2', {}, [_('Wit-Switch')]),
 
-			E('div', { 'class': 'cbi-section', 'id': 'ms-platform' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ws-platform' }, [
 				E('h3', {}, [_('Platform')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					E('p', {}, [
@@ -2039,7 +2039,7 @@ return view.extend({
 				])
 			]),
 
-			E('div', { 'class': 'cbi-section', 'id': 'ms-settings' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ws-settings' }, [
 				E('h3', {}, [_('Settings')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					renderSectionHelp('settings', howToSettings()),
@@ -2070,7 +2070,7 @@ return view.extend({
 				])
 			]),
 
-			E('div', { 'class': 'cbi-section', 'id': 'ms-port-status' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ws-port-status' }, [
 				E('h3', {}, [_('Port Status')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					renderSectionHelp('port-status', howToPortStatus()),
@@ -2078,63 +2078,63 @@ return view.extend({
 				])
 			]),
 
-			E('div', { 'class': 'cbi-section', 'id': 'ms-port-labels' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ws-port-labels' }, [
 				E('h3', {}, [_('Port Labels')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderPortLabelsSection(data)
 				])
 			]),
 
-			E('div', { 'class': 'cbi-section', 'id': 'ms-port-control' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ws-port-control' }, [
 				E('h3', {}, [_('Port Control')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderPortControlSection(data)
 				])
 			]),
 
-			E('div', { 'class': 'cbi-section', 'id': 'ms-vlan-matrix' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ws-vlan-matrix' }, [
 				E('h3', {}, [_('VLAN Matrix')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderVlanMatrix(data)
 				])
 			]),
 
-			E('div', { 'class': 'cbi-section', 'id': 'ms-mirroring' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ws-mirroring' }, [
 				E('h3', {}, [_('Port Mirroring')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderMirrorSection(data)
 				])
 			]),
 
-			E('div', { 'class': 'cbi-section', 'id': 'ms-qos' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ws-qos' }, [
 				E('h3', {}, [_('Rate Limits (QoS)')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderQosSection(data)
 				])
 			]),
 
-			E('div', { 'class': 'cbi-section', 'id': 'ms-isolation' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ws-isolation' }, [
 				E('h3', {}, [_('Port Isolation')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderIsolationSection(data)
 				])
 			]),
 
-			E('div', { 'class': 'cbi-section', 'id': 'ms-l2-security' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ws-l2-security' }, [
 				E('h3', {}, [_('L2 Security')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderSecuritySection(data)
 				])
 			]),
 
-			E('div', { 'class': 'cbi-section', 'id': 'ms-lldp' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ws-lldp' }, [
 				E('h3', {}, [_('LLDP Neighbors')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderLldpSection(data)
 				])
 			]),
 
-			E('div', { 'class': 'cbi-section', 'id': 'ms-stp' }, [
+			E('div', { 'class': 'cbi-section', 'id': 'ws-stp' }, [
 				E('h3', {}, [_('Spanning Tree (STP)')]),
 				E('div', { 'class': 'cbi-section-node' }, [
 					this.renderStpSection(data)

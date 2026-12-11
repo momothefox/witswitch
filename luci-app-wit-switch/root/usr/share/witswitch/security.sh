@@ -1,5 +1,4 @@
 #!/bin/sh
-# Software L2 security helpers (driver-agnostic): DHCP guard, IGMP snooping, storm control.
 
 WITSWITCH_NFT_TABLE=witswitch
 MS_TC_STORM_PREF=49153

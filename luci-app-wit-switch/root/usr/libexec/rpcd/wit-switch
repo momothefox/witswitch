@@ -1,6 +1,4 @@
 #!/bin/sh
-# rpcd plugin for luci-app-wit-switch
-# Installed as /usr/libexec/rpcd/wit-switch
 
 . /usr/share/libubox/jshn.sh
 . /usr/share/witswitch/platform.sh
@@ -53,8 +51,6 @@ get_ports() {
 
 . /usr/share/witswitch/security.sh
 . /usr/share/witswitch/lldp.sh
-
-# ─── helpers ────────────────────────────────────────────────────────────────
 
 port_label() {
 	local port="$1" section
@@ -157,7 +153,6 @@ port_link_modes() {
 	echo "$modes"
 }
 
-# ─── method schemas ─────────────────────────────────────────────────────────
 
 cmd_list() {
 	cat <<'EOF'
@@ -229,7 +224,6 @@ cmd_list() {
 EOF
 }
 
-# ─── read methods ───────────────────────────────────────────────────────────
 
 cmd_port_list() {
 	local port label
@@ -439,7 +433,6 @@ cmd_qos_list() {
 	json_dump
 }
 
-# ─── write methods ──────────────────────────────────────────────────────────
 
 cmd_vlan_set() {
 	local bridge vid tagged_ports access_ports section port
@@ -1205,7 +1198,6 @@ cmd_lldp_set() {
 	echo '{"result":"ok"}'
 }
 
-# ─── dispatch ───────────────────────────────────────────────────────────────
 
 case "$1" in
 	list)

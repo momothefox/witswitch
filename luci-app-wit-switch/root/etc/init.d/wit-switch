@@ -1,5 +1,4 @@
 #!/bin/sh /etc/rc.common
-# Restore mirror, QoS, and STP settings after boot / network reload.
 
 START=99
 
