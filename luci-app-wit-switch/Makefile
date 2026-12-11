@@ -7,8 +7,8 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-wit-switch
-PKG_VERSION:=1.0.0
-PKG_RELEASE:=26
+PKG_VERSION:=1.0.1
+PKG_RELEASE:=1
 PKG_MAINTAINER:=Wit Solutions <https://github.com/momothefox/witswitch>
 PKG_LICENSE:=GPL-2.0-or-later
 

@@ -51,7 +51,9 @@ witswitch_port_driver() {
 
 witswitch_is_switch_driver() {
 	case "$1" in
-		qca8k|qca8k-mdio|mt7530|mt7530-mdio|mt7531|mt7531-mdio) return 0 ;;
+		qca8k|qca8k-*|qca8k-mdio|mt7530|mt7530-*|mt7530-mdio|mt7531|mt7531-*|mt7531-mdio)
+			return 0
+			;;
 	esac
 	return 1
 }
@@ -61,7 +63,6 @@ witswitch_is_dsa_port() {
 	local port="$1" driver
 
 	[ -e "/sys/class/net/$port/dsa/master" ] && return 0
-	[ -e "/sys/class/net/$port/dsa/conduit" ] && return 0
 
 	driver=$(witswitch_port_driver "$port") || return 1
 	witswitch_is_switch_driver "$driver"

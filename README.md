@@ -7,7 +7,7 @@ OpenWrt LuCI package **luci-app-wit-switch** (**Wit-Switch**) — switch-admin w
 - Port status (link, speed, duplex, counters) for DSA ports
 - VLAN table from UCI `bridge-vlan` (persistent via `/etc/config/network`)
 - Port mirroring, STP, and software QoS (UCI + `init.d` restore)
-- Platform detection for MT7530 / qca8k targets
+- Platform detection for MT7530 / qca8k / qca8k-ipq4019 DSA targets
 
 ## Supported OpenWrt targets
 
@@ -20,7 +20,7 @@ Requires OpenWrt **23.05+** or **24.10+** with kernel DSA (not legacy swconfig).
 
 ## Install
 
-Add as a feed and build into your firmware, or install the `.ipk` from [GitHub Actions artifacts](https://github.com/momothefox/witswitch/actions):
+Add as a feed and build into your firmware, or install the `.ipk` from [GitHub Releases](https://github.com/momothefox/witswitch/releases) (or [Actions artifacts](https://github.com/momothefox/witswitch/actions) on `main`):
 
 ```bash
 echo "src-link witswitch https://github.com/momothefox/witswitch.git" >> feeds.conf
