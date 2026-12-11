@@ -1,588 +1,843 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-wit-switch\n"
-"POT-Creation-Date: 2026-06-02 00:00+0000\n"
-"PO-Revision-Date: 2026-06-02 00:00+0000\n"
-"Last-Translator: witswitch contributors\n"
-"Language-Team: Arabic\n"
 "Language: ar\n"
-"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:707
 msgid "Access"
-msgstr "وصول"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1217
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1282
 msgid "Actions"
-msgstr "إجراءات"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:747
 msgid "Add VLAN"
-msgstr "أضف VLAN"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1238
 msgid "Add mirror"
-msgstr "أضف مرآة"
+msgstr ""
 
-msgid "Adjust Priority and timers if needed (values are centiseconds: 1500 = 15 s). Click Apply STP."
-msgstr "عدّل الأولوية والمؤقتات عند الحاجة (القيم بالسنتي ثانية: 1500 = 15 ث). انقر تطبيق STP."
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:296
+msgid ""
+"Adjust Priority and timers if needed (values are centiseconds: 1500 = 15 s). "
+"Click Apply STP."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:663
 msgid "Admin"
-msgstr "إداري"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:560
 msgid "Admin up"
-msgstr "تشغيل إداري"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1748
 msgid "Age"
-msgstr "العمر"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:268
 msgid "All other ports block rogue DHCP replies. Click Apply DHCP guard."
-msgstr "تحظر جميع المنافذ الأخرى ردود DHCP غير المصرّح بها. انقر تطبيق حارس DHCP."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1513
 msgid "Apply DHCP guard"
-msgstr "تطبيق حارس DHCP"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1545
 msgid "Apply IGMP settings"
-msgstr "تطبيق إعدادات IGMP"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1733
 msgid "Apply LLDP"
-msgstr "تطبيق LLDP"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1865
 msgid "Apply STP"
-msgstr "تطبيق STP"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1015
 msgid "Apply anyway"
-msgstr "تطبيق على أي حال"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1366
 msgid "Apply isolation"
-msgstr "تطبيق العزل"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1322
 msgid "Apply limit"
-msgstr "تطبيق الحد"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:569
 msgid "Apply port admin"
-msgstr "تطبيق إدارة المنافذ"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1563
 msgid "Apply storm control"
-msgstr "تطبيق التحكم في عواصف البث"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1101
 msgid "Assign at least one port (Access or Trunk) for each VLAN before saving."
-msgstr "عيّن منفذاً واحداً على الأقل (وصول أو Trunk) لكل VLAN قبل الحفظ."
+msgstr ""
 
-msgid "Assign at least one port per VLAN, then click Save & Apply at the page bottom."
-msgstr "عيّن منفذاً واحداً على الأقل لكل VLAN، ثم انقر حفظ وتطبيق في أسفل الصفحة."
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:239
+msgid ""
+"Assign at least one port per VLAN, then click Save & Apply at the page "
+"bottom."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1229
 msgid "Both"
-msgstr "كلاهما"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2047
 msgid "Bridge"
-msgstr "الجسر"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:589
 msgid "Bring WAN port admin down? This may disconnect access to the router."
-msgstr "إيقاف تشغيل منفذ WAN إدارياً؟ قد ينقطع وصولك إلى الراوتر."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1548
 msgid "Broadcast Storm Control"
-msgstr "التحكم في عواصف البث"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1281
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1313
 msgid "Burst kB"
-msgstr "الاندفاع kB"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:871
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1005
 msgid "Cancel"
-msgstr "الغاء"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1746
 msgid "Chassis ID"
-msgstr "معرّف الهيكل"
+msgstr ""
 
-msgid "Check Admin up for ports that should be active; uncheck to bring a port administratively down."
-msgstr "فعّل «تشغيل إداري» للمنافذ النشطة؛ أزل التفعيل لإيقاف المنفذ إدارياً."
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:230
+msgid ""
+"Check Admin up for ports that should be active; uncheck to bring a port "
+"administratively down."
+msgstr ""
 
-msgid "Check Isolated for ports on %s that must not exchange traffic with other bridge ports."
-msgstr "فعّل «معزول» للمنافذ على %s التي لا يجب أن تتبادل حركة مع منافذ الجسر الأخرى."
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:260
+msgid ""
+"Check Isolated for ports on %s that must not exchange traffic with other "
+"bridge ports."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:281
 msgid "Check Limit broadcast for ports that need storm protection."
-msgstr "فعّل «حد البث» للمنافذ التي تحتاج حماية من عواصف البث."
+msgstr ""
 
-msgid "Choose source port, destination (monitor) port, and direction, then click Add mirror."
-msgstr "اختر منفذ المصدر ومنفذ الوجهة (المراقبة) والاتجاه، ثم انقر أضف مرآة."
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:246
+msgid ""
+"Choose source port, destination (monitor) port, and direction, then click "
+"Add mirror."
+msgstr ""
 
-msgid "Click Apply isolation. Isolated ports can still use hairpin on the same port if the driver allows it."
-msgstr "انقر تطبيق العزل. قد تظل المنافذ المعزولة تستخدم hairpin على نفس المنفذ إذا سمح برنامج التشغيل."
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:261
+msgid ""
+"Click Apply isolation. Isolated ports can still use hairpin on the same port "
+"if the driver allows it."
+msgstr ""
 
-msgid "Click Apply port admin. Avoid disabling wan or your only management port without alternate access."
-msgstr "انقر تطبيق إدارة المنافذ. تجنّب تعطيل wan أو منفذ الإدارة الوحيد دون طريقة وصول بديلة."
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:231
+msgid ""
+"Click Apply port admin. Avoid disabling wan or your only management port "
+"without alternate access."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:289
 msgid "Click Refresh neighbors to update the table after links come up."
-msgstr "انقر تحديث الجيران لتحديث الجدول بعد اكتمال الروابط."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:989
 msgid "Confirm VLAN changes"
-msgstr "تأكيد تغييرات VLAN"
+msgstr ""
 
-msgid "Connect your analyzer PC to the destination port. Click × to remove a mirror."
-msgstr "وصّل جهاز التحليل بالمنفذ الوجهة. انقر × لإزالة المرآة."
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:247
+msgid ""
+"Connect your analyzer PC to the destination port. Click × to remove a mirror."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1489
 msgid "DHCP Guard (rogue server block)"
-msgstr "حارس DHCP (حظر الخوادم غير المصرّح بها)"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1587
 msgid "DHCP guard applied."
-msgstr "تم تطبيق حارس DHCP."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1589
 msgid "DHCP guard failed: %s"
-msgstr "فشل حارس DHCP: %s"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1421
 msgid "DHCP guard: %s"
-msgstr "حارس DHCP: %s"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1423
 msgid "DHCP guard: unavailable (install kmod-nft-bridge or ebtables)"
-msgstr "حارس DHCP: غير متاح (ثبّت kmod-nft-bridge أو ebtables)"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2033
 msgid "DSA driver:"
-msgstr "برنامج تشغيل DSA:"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1697
 msgid "Daemon status:"
-msgstr "حالة الخدمة:"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:881
 msgid "Delete"
-msgstr "احدف"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:861
 msgid "Delete this VLAN from UCI and reload the network?"
-msgstr "حذف هذا VLAN من UCI وإعادة تحميل الشبكة؟"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1215
 msgid "Destination"
-msgstr "وجهة"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1226
 msgid "Destination port"
-msgstr "بوابة الوجهة"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2027
 msgid "Detected:"
-msgstr "المكتشف:"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1216
 msgid "Direction"
-msgstr "الاتجاه"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:636
 msgid "Down"
-msgstr "معطل"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:666
 msgid "Duplex"
-msgstr "ازدواج"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1231
 msgid "Egress"
-msgstr "صادر"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1280
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1304
 msgid "Egress kbit/s"
-msgstr "صادر kbit/s"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1492
 msgid "Enable DHCP guard"
-msgstr "شغّل حارس DHCP"
+msgstr ""
 
-msgid "Enable DHCP guard, then mark Trusted only ports where a legitimate DHCP server is connected."
-msgstr "شغّل حارس DHCP، ثم علّم «موثوق» فقط على المنافذ التي يتصل بها خادم DHCP شرعي."
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:267
+msgid ""
+"Enable DHCP guard, then mark Trusted only ports where a legitimate DHCP "
+"server is connected."
+msgstr ""
 
-msgid "Enable IGMP querier only if no other querier exists on the LAN. Click Apply IGMP settings."
-msgstr "شغّل مستعلم IGMP فقط إذا لم يوجد مستعلم آخر على LAN. انقر تطبيق إعدادات IGMP."
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:275
+msgid ""
+"Enable IGMP querier only if no other querier exists on the LAN. Click Apply "
+"IGMP settings."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:274
 msgid "Enable IGMP snooping to reduce multicast flooding on the bridge."
-msgstr "شغّل IGMP snooping لتقليل فيضان البث المتعدد على الجسر."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:288
 msgid "Enable LLDP, adjust TX interval if needed, click Apply LLDP."
-msgstr "شغّل LLDP، عدّل فترة TX عند الحاجة، انقر تطبيق LLDP."
+msgstr ""
 
-msgid "Enable STP when the bridge may have loops (multiple paths between switches)."
-msgstr "شغّل STP عندما قد يحتوي الجسر على حلقات (مسارات متعددة بين أكثر من محول)."
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:295
+msgid ""
+"Enable STP when the bridge may have loops (multiple paths between switches)."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:237
 msgid "Enter a VLAN ID (1–4094) and click Add VLAN to add a column."
-msgstr "أدخل معرف VLAN (1–4094) وانقر أضف VLAN لإضافة عمود."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:223
 msgid "Enter a display name for each port and click Save labels."
-msgstr "أدخل اسماً ظاهراً لكل منفذ وانقر احفظ التسميات."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:817
 msgid "Enter a valid VLAN ID (1–4094)."
-msgstr "أدخل معرف VLAN صالحاً (1–4094)."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:895
 msgid "Failed to remove VLAN %s: %s"
-msgstr "فشل إزالة VLAN %s: %s"
+msgstr ""
 
-msgid "For each port and VLAN: Access = untagged (client port); Trunk = tagged (uplink to another switch)."
-msgstr "لكل منفذ وVLAN: وصول = بدون وسم (منفذ عميل)؛ Trunk = مع وسم (وصلة إلى محول آخر)."
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:238
+msgid ""
+"For each port and VLAN: Access = untagged (client port); Trunk = tagged "
+"(uplink to another switch)."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1822
 msgid "Forward delay"
-msgstr "تأخير آجل"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/root/usr/share/rpcd/acl.d/luci-app-wit-switch.json:3
+msgid "Grant access for luci-app-wit-switch"
+msgstr ""
+
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1834
 msgid "Hello time"
-msgstr "وقت Hello"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1516
 msgid "IGMP Snooping"
-msgstr "IGMP Snooping"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1530
 msgid "IGMP querier"
-msgstr "مستعلم IGMP"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1609
 msgid "IGMP settings applied."
-msgstr "تم تطبيق إعدادات IGMP."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1611
 msgid "IGMP settings failed: %s"
-msgstr "فشلت إعدادات IGMP: %s"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1519
 msgid "IGMP snooping"
-msgstr "IGMP snooping"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1425
 msgid "IGMP snooping: kernel bridge"
-msgstr "IGMP snooping: جسر النواة"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1427
 msgid "IGMP snooping: unavailable"
-msgstr "IGMP snooping: غير متاح"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1230
 msgid "Ingress"
-msgstr "وارد"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1279
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1295
 msgid "Ingress kbit/s"
-msgstr "وارد kbit/s"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1358
 msgid "Isolated"
-msgstr "معزول"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1403
 msgid "Isolation failed: %s"
-msgstr "فشل العزل: %s"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2124
 msgid "L2 Security"
-msgstr "أمان الطبقة الثانية"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2131
 msgid "LLDP Neighbors"
-msgstr "جيران LLDP"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1703
 msgid "LLDP enabled"
-msgstr "LLDP مفعّل"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1774
 msgid "LLDP failed: %s"
-msgstr "فشل LLDP: %s"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1787
 msgid "LLDP refresh failed: %s"
-msgstr "فشل تحديث LLDP: %s"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1772
 msgid "LLDP settings applied."
-msgstr "تم تطبيق إعدادات LLDP."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:474
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:662
 msgid "Label"
-msgstr "ملصق"
+msgstr ""
 
-msgid "Labels appear in Port Status only; they do not rename interfaces or change VLANs."
-msgstr "تظهر التسميات في حالة المنافذ فقط؛ لا تغيّر أسماء الواجهات ولا إعدادات VLAN."
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:224
+msgid ""
+"Labels appear in Port Status only; they do not rename interfaces or change "
+"VLANs."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1553
 msgid "Limit broadcast"
-msgstr "حد البث"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:664
 msgid "Link"
-msgstr "الرابط"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:641
 msgid "Linked"
-msgstr "متصل"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2051
 msgid "Management VLAN"
-msgstr "VLAN الإدارة"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1846
 msgid "Max age"
-msgstr "العمر الأقصى"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1913
 msgid "Mirror delete failed: %s"
-msgstr "فشل حذف المرآة: %s"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1894
 msgid "Mirror failed: %s"
-msgstr "فشلت المرآة: %s"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1911
 msgid "Mirror removed."
-msgstr "تمت إزالة المرآة."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1744
 msgid "Neighbor"
-msgstr "جار"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:652
 msgid "No DSA switch ports detected"
-msgstr "لم يُكتشف أي منافذ محول DSA"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1120
 msgid "No VLAN changes to apply."
-msgstr "لا توجد تغييرات VLAN للتطبيق."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1350
 msgid "No bridge member ports available"
-msgstr "لا توجد منافذ عضو في الجسر"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:641
 msgid "No link"
-msgstr "لا يوجد رابط"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1673
 msgid "No neighbor"
-msgstr "لا يوجد جار"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1271
 msgid "No per-port rate limits configured"
-msgstr "لا توجد حدود سرعة لكل منفذ"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:599
 msgid "No port changes to apply."
-msgstr "لا توجد تغييرات على المنافذ للتطبيق."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1207
 msgid "No port mirrors configured"
-msgstr "لا توجد مرايا منافذ مُعدّة"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1392
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1639
 msgid "No ports to configure."
-msgstr "لا توجد منافذ للإعداد."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:508
 msgid "No ports to label."
-msgstr "لا توجد منافذ للتسمية."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:466
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:552
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1450
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1481
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1691
 msgid "No switch ports available"
-msgstr "لا توجد منافذ محول متاحة"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:719
 msgid "No switch ports available for VLAN assignment"
-msgstr "لا توجد منافذ محول لتعيين VLAN"
+msgstr ""
 
-msgid "Optional: set Management VLAN to the VLAN ID you use for router access (lockout warnings only; does not change the IP)."
-msgstr "اختياري: حدّد VLAN الإدارة إلى معرف VLAN الذي تستخدمه للوصول إلى الراوتر (تحذيرات فقط؛ لا يغيّر عنوان IP)."
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:209
+msgid ""
+"Optional: set Management VLAN to the VLAN ID you use for router access "
+"(lockout warnings only; does not change the IP)."
+msgstr ""
 
-msgid "Optionally set Burst (kB), then click Apply limit. Click × to remove a limit."
-msgstr "اختيارياً حدّد الاندفاع (kB)، ثم انقر تطبيق الحد. انقر × لإزالة حد."
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:254
+msgid ""
+"Optionally set Burst (kB), then click Apply limit. Click × to remove a limit."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2024
 msgid "Platform"
-msgstr "المنصة"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:991
 msgid "Please review before applying:"
-msgstr "راجع قبل التطبيق:"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:473
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:559
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:661
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:678
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1278
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1288
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1357
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1504
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1552
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1743
 msgid "Port"
-msgstr "المنفذ"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:981
 msgid "Port %s participates only as trunk — it will not pass untagged traffic."
-msgstr "المنفذ %s يشارك كـ Trunk فقط — لن يمرّر حركة بدون وسم."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2089
 msgid "Port Control"
-msgstr "التحكم بالمنافذ"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2117
 msgid "Port Isolation"
-msgstr "عزل المنافذ"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2082
 msgid "Port Labels"
-msgstr "تسميات المنافذ"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2103
 msgid "Port Mirroring"
-msgstr "انعكاس المنافذ"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2074
 msgid "Port Status"
-msgstr "حالة المنافذ"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:621
 msgid "Port admin failed: %s"
-msgstr "فشلت إدارة المنفذ: %s"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:619
 msgid "Port admin state applied."
-msgstr "تم تطبيق حالة إدارة المنفذ."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1401
 msgid "Port isolation applied."
-msgstr "تم تطبيق عزل المنافذ."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:523
 msgid "Port labels saved."
-msgstr "تم حفظ تسميات المنافذ."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1892
 msgid "Port mirror saved."
-msgstr "تم حفظ مرآة المنفذ."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1810
 msgid "Priority"
-msgstr "الأولوية"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1961
 msgid "QoS delete failed: %s"
-msgstr "فشل حذف QoS: %s"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1942
 msgid "QoS failed: %s"
-msgstr "فشل QoS: %s"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:667
 msgid "RX"
-msgstr "RX"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1554
 msgid "Rate (kbit/s)"
-msgstr "المعدل (kbit/s)"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2110
 msgid "Rate Limits (QoS)"
-msgstr "حدود السرعة (QoS)"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1959
 msgid "Rate limit removed."
-msgstr "تمت إزالة حد السرعة."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1940
 msgid "Rate limit saved."
-msgstr "تم حفظ حد السرعة."
+msgstr ""
 
-msgid "Read the confirmation dialog carefully — wrong VLANs can disconnect LuCI. Keep serial or alternate access ready."
-msgstr "اقرأ مربع التأكيد بعناية — VLAN خاطئة قد تنقطع LuCI. جهّز وحدة تحكم تسلسلية أو وصولاً بديلاً."
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:240
+msgid ""
+"Read the confirmation dialog carefully — wrong VLANs can disconnect LuCI. "
+"Keep serial or alternate access ready."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1739
 msgid "Refresh neighbors"
-msgstr "تحديث الجيران"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1745
 msgid "Remote port"
-msgstr "المنفذ البعيد"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:687
 msgid "Remove VLAN"
-msgstr "إزالة VLAN"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:860
 msgid "Remove VLAN %s"
-msgstr "إزالة VLAN %s"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1198
 msgid "Remove mirror"
-msgstr "إزالة المرآة"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1904
 msgid "Remove mirror for port %s?"
-msgstr "إزالة مرآة المنفذ %s؟"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1262
 msgid "Remove rate limit"
-msgstr "إزالة حد السرعة"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1952
 msgid "Remove rate limit for port %s?"
-msgstr "إزالة حد السرعة للمنفذ %s؟"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1858
 msgid "Root bridge ID:"
-msgstr "معرّف جسر الجذر:"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1486
 msgid "Runtime capabilities:"
-msgstr "قدرات وقت التشغيل:"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1800
 msgid "STP enabled"
-msgstr "STP مفعّل"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1986
 msgid "STP failed: %s"
-msgstr "فشل STP: %s"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1984
 msgid "STP settings applied."
-msgstr "تم تطبيق إعدادات STP."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1132
 msgid "Save cancelled."
-msgstr "تم إلغاء الحفظ."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1137
 msgid "Save failed: %s"
-msgstr "فشل الحفظ: %s"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:482
 msgid "Save labels"
-msgstr "احفظ التسميات"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:525
 msgid "Save labels failed: %s"
-msgstr "فشل حفظ التسميات: %s"
+msgstr ""
 
-msgid "Select a port, set Ingress and/or Egress limit in kbit/s (0 = no limit in that direction)."
-msgstr "اختر منفذاً، حدّد حد الوارد و/أو الصادر بـ kbit/s (0 = بلا حد في ذلك الاتجاه)."
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:253
+msgid ""
+"Select a port, set Ingress and/or Egress limit in kbit/s (0 = no limit in "
+"that direction)."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1928
 msgid "Select a port."
-msgstr "اختر منفذاً."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1880
 msgid "Select source and destination ports."
-msgstr "اختر منافذ المصدر والوجهة."
+msgstr ""
 
-msgid "Set Rate (kbit/s) per port (default 512 when enabled). Click Apply storm control."
-msgstr "حدّد المعدل (kbit/s) لكل منفذ (512 افتراضياً عند التفعيل). انقر تطبيق التحكم في عواصف البث."
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:282
+msgid ""
+"Set Rate (kbit/s) per port (default 512 when enabled). Click Apply storm "
+"control."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1933
 msgid "Set at least one non-zero rate."
-msgstr "حدّد معدلاً واحداً على الأقل غير صفري."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2043
 msgid "Settings"
-msgstr "الاعدادات"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1108
 msgid "Skipping VLAN(s) with no ports assigned: %s"
-msgstr "تخطي VLAN بدون منافذ معيّنة: %s"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1214
 msgid "Source"
-msgstr "مصدر"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1885
 msgid "Source and destination must differ."
-msgstr "يجب أن يختلف المصدر عن الوجهة."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1223
 msgid "Source port"
-msgstr "منفذ المصدر"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2138
 msgid "Spanning Tree (STP)"
-msgstr "Spanning Tree (STP)"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:665
 msgid "Speed"
-msgstr "السرعة"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1649
 msgid "Storm control applied."
-msgstr "تم تطبيق التحكم في العواصف."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1651
 msgid "Storm control failed: %s"
-msgstr "فشل التحكم في العواصف: %s"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1429
 msgid "Storm control: %s"
-msgstr "التحكم في العواصف: %s"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1431
 msgid "Storm control: unavailable (install kmod-sched-flower)"
-msgstr "التحكم في العواصف: غير متاح (ثبّت kmod-sched-flower)"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:561
 msgid "Supported modes"
-msgstr "الأوضاع المدعومة"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:668
 msgid "TX"
-msgstr "بث"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1714
 msgid "TX interval (sec)"
-msgstr "فترة TX (ث)"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:965
 msgid "The configured management VLAN %s is being removed."
-msgstr "VLAN الإدارة المُعدّ %s يُزال."
+msgstr ""
 
-msgid "This target may not be a supported MT/IPQ DSA platform. Features may not work correctly."
-msgstr "قد لا تكون هذه المنصة MT/IPQ DSA مدعومة. قد لا تعمل الميزات بشكل صحيح."
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2037
+msgid ""
+"This target may not be a supported MT/IPQ DSA platform. Features may not "
+"work correctly."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:217
 msgid "To rename ports, use Port Labels. To disable a port, use Port Control."
-msgstr "لإعادة تسمية المنافذ، استخدم تسميات المنافذ. لتعطيل منفذ، استخدم التحكم بالمنافذ."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:708
 msgid "Trunk"
-msgstr "Trunk"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1505
 msgid "Trusted (allow DHCP server)"
-msgstr "موثوق (السماح بخادم DHCP)"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:321
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2028
 msgid "Unknown"
-msgstr "مجهول"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:636
 msgid "Up"
-msgstr "مفعَّل"
+msgstr ""
 
-msgid "Use Save & Apply at the bottom of the page when saving VLAN or management VLAN changes."
-msgstr "استخدم حفظ وتطبيق في أسفل الصفحة عند حفظ تغييرات VLAN أو VLAN الإدارة."
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:210
+msgid ""
+"Use Save & Apply at the bottom of the page when saving VLAN or management "
+"VLAN changes."
+msgstr ""
 
-msgid "Use this table to check link, speed, duplex, and packet counters (refreshes every 5 seconds)."
-msgstr "استخدم هذا الجدول للتحقق من الرابط والسرعة والازدواج وعدادات الحزم (يُحدَّث كل 5 ثوانٍ)."
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:216
+msgid ""
+"Use this table to check link, speed, duplex, and packet counters (refreshes "
+"every 5 seconds)."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:822
 msgid "VLAN %d already exists."
-msgstr "VLAN %d موجود مسبقاً."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:957
 msgid "VLAN %s has no access port — clients need one untagged port per VLAN."
-msgstr "VLAN %s بلا منفذ وصول — يحتاج العملاء منفذاً واحداً بدون وسم لكل VLAN."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:891
 msgid "VLAN %s removed."
-msgstr "تمت إزالة VLAN %s."
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:734
 msgid "VLAN ID"
-msgstr "معرف VLAN"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2096
 msgid "VLAN Matrix"
-msgstr "مصفوفة VLAN"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1129
 msgid "VLAN configuration saved. Network reloaded."
-msgstr "تم حفظ إعداد VLAN. أُعيد تحميل الشبكة."
+msgstr ""
 
-msgid "VLAN filtering will be enabled on %s. Incorrect assignments can disconnect this LuCI session; keep serial or alternate access ready."
-msgstr "سيُفعَّل فلتر VLAN على %s. التعيينات الخاطئة قد تنقطع جلسة LuCI؛ جهّز وحدة تحكم تسلسلية أو وصولاً بديلاً."
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:962
+msgid ""
+"VLAN filtering will be enabled on %s. Incorrect assignments can disconnect "
+"this LuCI session; keep serial or alternate access ready."
+msgstr ""
 
-msgid "VLAN filtering: "
-msgstr "فلتر VLAN: "
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2065
+msgid "VLAN filtering:"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1747
 msgid "Via"
-msgstr "عبر"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2021
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/root/usr/share/luci/menu.d/luci-app-wit-switch.json:3
 msgid "Wit-Switch"
-msgstr "المحول الذكي"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2068
 msgid "disabled"
-msgstr "معطل"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2067
 msgid "enabled"
-msgstr "مفعَّل"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1700
 msgid "lldpd not installed — install luci-app-wit-switch with LLDP dependency"
-msgstr "lldpd غير مثبت — ثبّت luci-app-wit-switch مع تبعية LLDP"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:457
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:2059
 msgid "optional"
-msgstr "خياري"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1699
 msgid "running"
-msgstr "يعمل"
+msgstr ""
 
+#: /home/wit/WitWrt/witswitch/luci-app-wit-switch/htdocs/luci-static/resources/view/network/wit_switch.js:1699
 msgid "stopped"
-msgstr "متوقف"
+msgstr ""

@@ -3,7 +3,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-wit-switch
-PKG_VERSION:=1.0.2
+PKG_VERSION:=1.0.3
 PKG_RELEASE:=1
 PKG_MAINTAINER:=Muhammad Al-Qadhy <m.ismael@gmail.com>
 PKG_LICENSE:=GPL-2.0-or-later
@@ -22,7 +22,6 @@ LUCI_DEPENDS:= \
 	+kmod-sched-flower \
 	+kmod-nft-bridge \
 	+nftables-json \
-	+ebtables-legacy \
 	+lldpd
 
 LUCI_PKGARCH:=all

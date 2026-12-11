@@ -8,6 +8,39 @@ json_error() {
 	exit 1
 }
 
+iface_safe_name() {
+	case "$1" in
+		''|*/*|*' '*|*[!a-zA-Z0-9_.-]*) return 1 ;;
+	esac
+	return 0
+}
+
+require_bridge() {
+	[ -n "$1" ] || json_error "bridge required"
+	iface_safe_name "$1" || json_error "invalid bridge"
+	[ -d "/sys/class/net/$1/bridge" ] || json_error "invalid bridge"
+}
+
+require_vid() {
+	case "$1" in
+		''|*[!0-9]*) json_error "invalid vid" ;;
+	esac
+	[ "$1" -ge 1 ] && [ "$1" -le 4094 ] || json_error "invalid vid"
+}
+
+require_dsa_port() {
+	[ -n "$1" ] || json_error "port required"
+	iface_safe_name "$1" || json_error "invalid port"
+	is_dsa_port "$1" || json_error "invalid port"
+}
+
+require_dsa_ports_list() {
+	local p
+	for p in $1; do
+		[ -n "$p" ] && require_dsa_port "$p"
+	done
+}
+
 network_reload() {
 	ubus call network reload >/dev/null 2>&1 || /etc/init.d/network reload >/dev/null 2>&1
 }
@@ -104,7 +137,7 @@ ensure_bridge_device() {
 		return 0
 	fi
 
-	section="ms_dev_${bridge}"
+	section="dev_$(uci_safe_id "$bridge")"
 	uci -q delete network.$section 2>/dev/null
 	uci set network.$section='device'
 	uci set network.$section.name="$bridge"
@@ -444,11 +477,14 @@ cmd_vlan_set() {
 
 	[ -z "$bridge" ] && bridge=$(default_bridge)
 	[ -z "$bridge" ] || [ -z "$vid" ] && json_error "bridge and vid required"
-	[ -d "/sys/class/net/$bridge" ] || json_error "bridge not found"
+	require_bridge "$bridge"
+	require_vid "$vid"
+	require_dsa_ports_list "$tagged_ports"
+	require_dsa_ports_list "$access_ports"
 
 	ensure_bridge_device "$bridge"
 	section=$(find_bridge_vlan_section "$bridge" "$vid")
-	[ -z "$section" ] && section="ms_vlan_${vid}"
+	[ -z "$section" ] && section="vlan_$(uci_safe_id "$bridge")_${vid}"
 	uci -q delete network.$section 2>/dev/null
 	uci set network.$section='bridge-vlan'
 	uci set network.$section.device="$bridge"
@@ -475,6 +511,8 @@ cmd_vlan_del() {
 
 	[ -z "$bridge" ] && bridge=$(default_bridge)
 	[ -z "$bridge" ] || [ -z "$vid" ] && json_error "bridge and vid required"
+	require_bridge "$bridge"
+	require_vid "$vid"
 
 	section=$(find_bridge_vlan_section "$bridge" "$vid")
 	[ -n "$section" ] && uci -q delete network.$section
@@ -492,8 +530,11 @@ cmd_set_config() {
 
 	[ -z "$(uci -q get wit-switch.settings 2>/dev/null)" ] && \
 		uci set wit-switch.settings='globals'
-	[ -n "$bridge" ] && uci set wit-switch.settings.bridge="$bridge"
-	[ -n "$mgmt_vlan" ] && uci set wit-switch.settings.mgmt_vlan="$mgmt_vlan"
+	[ -n "$bridge" ] && require_bridge "$bridge" && uci set wit-switch.settings.bridge="$bridge"
+	if [ -n "$mgmt_vlan" ]; then
+		require_vid "$mgmt_vlan"
+		uci set wit-switch.settings.mgmt_vlan="$mgmt_vlan"
+	fi
 	uci commit wit-switch
 	echo '{"result":"ok"}'
 }
@@ -504,7 +545,7 @@ cmd_port_label_set() {
 	json_get_var port port
 	json_get_var label label
 
-	[ -z "$port" ] && json_error "port required"
+	require_dsa_port "$port"
 
 	section="port_${port}"
 	if [ -z "$label" ]; then
@@ -525,8 +566,7 @@ cmd_port_admin_set() {
 	json_get_var port port
 	json_get_var admin_up admin_up
 
-	[ -z "$port" ] && json_error "port required"
-	[ -d "/sys/class/net/$port" ] || json_error "port not found"
+	require_dsa_port "$port"
 
 	if [ "$admin_up" = "true" ] || [ "$admin_up" = "1" ]; then
 		ip link set dev "$port" up 2>/dev/null || json_error "failed to bring port up"
@@ -602,7 +642,8 @@ cmd_isolation_set() {
 	json_get_var isolated isolated
 
 	[ -z "$bridge" ] && bridge=$(default_bridge)
-	[ -z "$port" ] && json_error "port required"
+	require_bridge "$bridge"
+	require_dsa_port "$port"
 
 	path=$(bridge_port_isolated_path "$bridge" "$port")
 	[ -f "$path" ] || json_error "port not in bridge"
@@ -797,6 +838,8 @@ cmd_mirror_set() {
 	json_get_var direction direction
 
 	[ -z "$source" ] || [ -z "$dest" ] && json_error "source and dest required"
+	require_dsa_port "$source"
+	require_dsa_port "$dest"
 	[ -z "$direction" ] && direction="both"
 
 	section="mirror_${source}"
@@ -816,7 +859,7 @@ cmd_mirror_del() {
 	local source section
 	json_load "$(cat)"
 	json_get_var source source
-	[ -z "$source" ] && json_error "source required"
+	require_dsa_port "$source"
 
 	tc_clear_mirror "$source"
 	tc_reset_egress_root "$source"
@@ -838,8 +881,7 @@ cmd_stp_set() {
 	json_get_var max_age max_age
 
 	[ -z "$bridge" ] && bridge=$(default_bridge)
-	[ -z "$bridge" ] && json_error "bridge required"
-	[ -d "/sys/class/net/$bridge/bridge" ] || json_error "bridge not found"
+	require_bridge "$bridge"
 
 	if [ "$enabled" = "true" ] || [ "$enabled" = "1" ]; then
 		echo 1 > "/sys/class/net/$bridge/bridge/stp_state"
@@ -874,7 +916,7 @@ cmd_qos_set() {
 	json_get_var rate_egress rate_egress
 	json_get_var burst burst
 
-	[ -z "$port" ] && json_error "port required"
+	require_dsa_port "$port"
 	[ -z "$burst" ] && burst=32
 
 	section="qos_${port}"
@@ -895,7 +937,7 @@ cmd_qos_del() {
 	local port section
 	json_load "$(cat)"
 	json_get_var port port
-	[ -z "$port" ] && json_error "port required"
+	require_dsa_port "$port"
 
 	tc_clear_qos "$port"
 	tc_reset_egress_root "$port"
@@ -928,11 +970,8 @@ uci_stp_section() {
 }
 
 dhcp_guard_trusted_from_uci() {
-	local section="$1" port list=""
-	for port in $(uci -q show "wit-switch.$section" 2>/dev/null | sed -n "s/^wit-switch\.${section}\.trusted_port='\\(.*\\)'$/\\1/p"); do
-		list="$list $port"
-	done
-	echo "$list"
+	local section="$1"
+	uci -q get "wit-switch.$section.trusted_port" 2>/dev/null
 }
 
 cmd_security_caps() {
@@ -994,7 +1033,7 @@ cmd_dhcp_guard_set() {
 	json_get_var trusted_ports trusted_ports
 
 	[ -z "$bridge" ] && bridge=$(default_bridge)
-	[ -z "$bridge" ] && json_error "bridge required"
+	require_bridge "$bridge"
 
 	section=$(uci_dhcp_guard_section "$bridge")
 	uci -q delete "wit-switch.$section" 2>/dev/null
@@ -1010,7 +1049,7 @@ cmd_dhcp_guard_set() {
 	list=$(echo "$trusted_ports" | tr ',' ' ')
 	for item in $list; do
 		[ -n "$item" ] || continue
-		[ -d "/sys/class/net/$item" ] || continue
+		require_dsa_port "$item"
 		uci add_list "wit-switch.$section.trusted_port=$item"
 	done
 
@@ -1057,8 +1096,7 @@ cmd_multicast_set() {
 	json_get_var querier querier
 
 	[ -z "$bridge" ] && bridge=$(default_bridge)
-	[ -z "$bridge" ] && json_error "bridge required"
-	[ -d "/sys/class/net/$bridge/bridge" ] || json_error "bridge not found"
+	require_bridge "$bridge"
 
 	if [ "$snooping" = "true" ] || [ "$snooping" = "1" ]; then
 		val=1
@@ -1110,8 +1148,7 @@ cmd_storm_set() {
 	json_get_var enabled enabled
 	json_get_var rate_kbps rate_kbps
 
-	[ -z "$port" ] && json_error "port required"
-	[ -d "/sys/class/net/$port" ] || json_error "port not found"
+	require_dsa_port "$port"
 	[ -z "$rate_kbps" ] && rate_kbps=512
 
 	if [ "$enabled" = "true" ] || [ "$enabled" = "1" ]; then

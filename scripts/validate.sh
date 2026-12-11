@@ -47,7 +47,6 @@ test -f luci-app-wit-switch/po/ar/wit-switch.po
 grep -q 'msgid "Wit-Switch"' luci-app-wit-switch/po/ar/wit-switch.po
 grep -q 'luci-app-wit-switch' luci-app-wit-switch/Makefile
 grep -q '+nftables-json' luci-app-wit-switch/Makefile
-grep -q '+ebtables-legacy' luci-app-wit-switch/Makefile
 grep -q '+kmod-sched-flower' luci-app-wit-switch/Makefile
 grep -q '+lldpd' luci-app-wit-switch/Makefile
 sh -n scripts/sdk-build.sh

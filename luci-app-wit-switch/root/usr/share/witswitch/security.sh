@@ -1,28 +1,13 @@
 #!/bin/sh
 
 WITSWITCH_NFT_TABLE=witswitch
-MS_TC_STORM_PREF=49153
-EBTABLES_DHCP_CHAIN=WITSWITCH-DHCP-GUARD
+WITSWITCH_TC_STORM_PREF=49153
 
 security_has_nft_bridge() {
 	command -v nft >/dev/null 2>&1 || return 1
 	nft add table bridge "${WITSWITCH_NFT_TABLE}_probe" 2>/dev/null || return 1
 	nft delete table bridge "${WITSWITCH_NFT_TABLE}_probe" 2>/dev/null
 	return 0
-}
-
-security_has_ebtables() {
-	command -v ebtables >/dev/null 2>&1 || command -v ebtables-legacy >/dev/null 2>&1
-}
-
-security_ebtables_cmd() {
-	if command -v ebtables >/dev/null 2>&1; then
-		echo ebtables
-	elif command -v ebtables-legacy >/dev/null 2>&1; then
-		echo ebtables-legacy
-	elif command -v ebtables-nft >/dev/null 2>&1; then
-		echo ebtables-nft
-	fi
 }
 
 security_has_igmp_sysfs() {
@@ -41,8 +26,6 @@ security_has_storm_flower() {
 security_dhcp_backend() {
 	if security_has_nft_bridge; then
 		echo nft
-	elif security_has_ebtables; then
-		echo ebtables
 	else
 		echo none
 	fi
@@ -78,14 +61,6 @@ security_port_in_list() {
 
 dhcp_guard_clear() {
 	nft delete table bridge "$WITSWITCH_NFT_TABLE" 2>/dev/null
-
-	if security_has_ebtables; then
-		local ebt
-		ebt=$(security_ebtables_cmd)
-		"$ebt" -D FORWARD -j "$EBTABLES_DHCP_CHAIN" 2>/dev/null
-		"$ebt" -F "$EBTABLES_DHCP_CHAIN" 2>/dev/null
-		"$ebt" -X "$EBTABLES_DHCP_CHAIN" 2>/dev/null
-	fi
 }
 
 dhcp_guard_apply() {
@@ -110,21 +85,7 @@ dhcp_guard_apply() {
 			nft add rule bridge "$WITSWITCH_NFT_TABLE" forward \
 				iifname "$port" meta l4proto udp udp sport 547 counter drop 2>/dev/null
 		done
-		return 0
 	fi
-
-	local ebt
-	ebt=$(security_ebtables_cmd)
-	"$ebt" -N "$EBTABLES_DHCP_CHAIN" 2>/dev/null
-	"$ebt" -F "$EBTABLES_DHCP_CHAIN" 2>/dev/null
-	"$ebt" -D FORWARD -j "$EBTABLES_DHCP_CHAIN" 2>/dev/null
-	"$ebt" -A FORWARD -j "$EBTABLES_DHCP_CHAIN" 2>/dev/null
-
-	for port in $(get_ports); do
-		security_port_in_list "$port" "$trusted" && continue
-		"$ebt" -A "$EBTABLES_DHCP_CHAIN" -i "$port" -p IPv4 --ip-proto udp --ip-sport 67 -j DROP 2>/dev/null
-		"$ebt" -A "$EBTABLES_DHCP_CHAIN" -i "$port" -p IPv6 --ip6-proto udp --ip6-sport 547 -j DROP 2>/dev/null
-	done
 }
 
 bridge_multicast_path() {
@@ -170,7 +131,7 @@ multicast_apply() {
 
 storm_clear_port() {
 	local port="$1"
-	tc filter del dev "$port" ingress pref "$MS_TC_STORM_PREF" 2>/dev/null
+	tc filter del dev "$port" ingress pref "$WITSWITCH_TC_STORM_PREF" 2>/dev/null
 }
 
 tc_ensure_clsact() {
@@ -189,7 +150,7 @@ storm_apply_port() {
 
 	if security_has_storm_flower; then
 		tc_ensure_clsact "$port"
-		tc filter add dev "$port" ingress protocol all pref "$MS_TC_STORM_PREF" \
+		tc filter add dev "$port" ingress protocol all pref "$WITSWITCH_TC_STORM_PREF" \
 			flower dst_mac ff:ff:ff:ff:ff:ff \
 			action police rate "${rate_kbps}kbit" burst 32k drop 2>/dev/null && return 0
 	fi
@@ -222,10 +183,7 @@ apply_dhcp_guard() {
 		enabled=$(uci -q get wit-switch.$section.enabled 2>/dev/null)
 		[ -n "$bridge" ] || continue
 
-		trusted_list=""
-		for port in $(uci -q show wit-switch.$section 2>/dev/null | sed -n "s/^wit-switch\.${section}\.trusted_port='\\(.*\\)'$/\\1/p"); do
-			trusted_list="$trusted_list $port"
-		done
+		trusted_list=$(uci -q get "wit-switch.$section.trusted_port" 2>/dev/null)
 
 		dhcp_guard_apply "$bridge" "${enabled:-0}" "$trusted_list"
 		return 0

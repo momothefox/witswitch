@@ -1,12 +1,5 @@
 #!/bin/sh
 
-# Migrate legacy managed-switch config
-if [ -f /etc/config/managed-switch ] && [ ! -f /etc/config/wit-switch ]; then
-	cp /etc/config/managed-switch /etc/config/wit-switch
-fi
-/etc/init.d/managed-switch disable 2>/dev/null
-/etc/init.d/managed-switch stop 2>/dev/null
-
 [ -f /etc/config/wit-switch ] || exit 0
 
 . /usr/share/witswitch/platform.sh 2>/dev/null || true
