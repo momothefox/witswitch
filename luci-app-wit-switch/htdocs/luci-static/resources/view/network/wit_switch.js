@@ -1521,7 +1521,7 @@ return view.extend({
 					E('input', {
 						'type': 'checkbox',
 						'id': 'igmp-snooping-enabled',
-						'checked': !!mc.snooping ? 'checked' : null,
+						'checked': mc.snooping ? 'checked' : null,
 						'disabled': !mcSupported ? 'disabled' : null
 					})
 				])
@@ -1532,7 +1532,7 @@ return view.extend({
 					E('input', {
 						'type': 'checkbox',
 						'id': 'igmp-querier-enabled',
-						'checked': !!mc.querier ? 'checked' : null,
+						'checked': mc.querier ? 'checked' : null,
 						'disabled': !mcSupported ? 'disabled' : null
 					})
 				])
