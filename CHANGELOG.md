@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.3-r3] — 2026-12-15
+
+### Fixed
+
+- **Read-only LuCI ACL:** honor `L.hasViewPermission()` like stock LuCI pages — disable write controls for Support (and other read-only roles), reject write RPCs with **Permission denied**, surface rpcd `{error}` response bodies and ubus ACL failures in notifications.
+
 ## [1.0.2] — 2026-12-11
 
 ### Changed

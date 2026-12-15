@@ -7,6 +7,33 @@
 'require ui';
 'require view';
 
+
+const isReadonlyView = !L.hasViewPermission() || null;
+
+function rpcErrorText(err) {
+	if (err == null)
+		return _('Unknown error');
+	if (typeof err === 'string')
+		return err;
+	if (err.message)
+		return err.message;
+	return String(err);
+}
+
+function rejectIfRpcBodyError(res) {
+	if (res != null && typeof res === 'object' && res.error)
+		return Promise.reject(new Error(String(res.error)));
+	return res;
+}
+
+function guardWrite(fn) {
+	return function() {
+		if (isReadonlyView)
+			return Promise.reject(new Error(_('Permission denied')));
+		return Promise.resolve(fn.apply(null, arguments)).then(rejectIfRpcBodyError);
+	};
+}
+
 const callPortStatus = rpc.declare({
 	object: 'wit-switch',
 	method: 'port_status'
@@ -23,19 +50,19 @@ const callVlanList = rpc.declare({
 	params: ['bridge']
 });
 
-const callVlanSet = rpc.declare({
+const callVlanSet = guardWrite(rpc.declare({
 	object: 'wit-switch',
 	method: 'vlan_set',
 	params: ['bridge', 'vid', 'tagged_ports', 'access_ports'],
 	reject: true
-});
+}));
 
-const callVlanDel = rpc.declare({
+const callVlanDel = guardWrite(rpc.declare({
 	object: 'wit-switch',
 	method: 'vlan_del',
 	params: ['bridge', 'vid'],
 	reject: true
-});
+}));
 
 const callBridgesList = rpc.declare({
 	object: 'wit-switch',
@@ -47,69 +74,69 @@ const callGetConfig = rpc.declare({
 	method: 'get_config'
 });
 
-const callSetConfig = rpc.declare({
+const callSetConfig = guardWrite(rpc.declare({
 	object: 'wit-switch',
 	method: 'set_config',
 	params: ['bridge', 'mgmt_vlan'],
 	reject: true
-});
+}));
 
 const callMirrorList = rpc.declare({
 	object: 'wit-switch',
 	method: 'mirror_list'
 });
 
-const callMirrorSet = rpc.declare({
+const callMirrorSet = guardWrite(rpc.declare({
 	object: 'wit-switch',
 	method: 'mirror_set',
 	params: ['source', 'dest', 'direction'],
 	reject: true
-});
+}));
 
-const callMirrorDel = rpc.declare({
+const callMirrorDel = guardWrite(rpc.declare({
 	object: 'wit-switch',
 	method: 'mirror_del',
 	params: ['source'],
 	reject: true
-});
+}));
 
 const callQosList = rpc.declare({
 	object: 'wit-switch',
 	method: 'qos_list'
 });
 
-const callQosSet = rpc.declare({
+const callQosSet = guardWrite(rpc.declare({
 	object: 'wit-switch',
 	method: 'qos_set',
 	params: ['port', 'rate_ingress', 'rate_egress', 'burst'],
 	reject: true
-});
+}));
 
-const callQosDel = rpc.declare({
+const callQosDel = guardWrite(rpc.declare({
 	object: 'wit-switch',
 	method: 'qos_del',
 	params: ['port'],
 	reject: true
-});
+}));
 
 const callStpStatus = rpc.declare({
 	object: 'wit-switch',
 	method: 'stp_status'
 });
 
-const callStpSet = rpc.declare({
+const callStpSet = guardWrite(rpc.declare({
 	object: 'wit-switch',
 	method: 'stp_set',
 	params: ['bridge', 'enabled', 'priority', 'forward_delay', 'hello_time', 'max_age'],
 	reject: true
-});
+}));
 
-const callPortLabelSet = rpc.declare({
+const callPortLabelSet = guardWrite(rpc.declare({
 	object: 'wit-switch',
 	method: 'port_label_set',
 	params: ['port', 'label'],
 	reject: true
-});
+}));
 
 const callIsolationList = rpc.declare({
 	object: 'wit-switch',
@@ -117,19 +144,19 @@ const callIsolationList = rpc.declare({
 	params: ['bridge']
 });
 
-const callIsolationSet = rpc.declare({
+const callIsolationSet = guardWrite(rpc.declare({
 	object: 'wit-switch',
 	method: 'isolation_set',
 	params: ['bridge', 'port', 'isolated'],
 	reject: true
-});
+}));
 
-const callPortAdminSet = rpc.declare({
+const callPortAdminSet = guardWrite(rpc.declare({
 	object: 'wit-switch',
 	method: 'port_admin_set',
 	params: ['port', 'admin_up'],
 	reject: true
-});
+}));
 
 const callSecurityCaps = rpc.declare({
 	object: 'wit-switch',
@@ -142,12 +169,12 @@ const callDhcpGuardGet = rpc.declare({
 	params: ['bridge']
 });
 
-const callDhcpGuardSet = rpc.declare({
+const callDhcpGuardSet = guardWrite(rpc.declare({
 	object: 'wit-switch',
 	method: 'dhcp_guard_set',
 	params: ['bridge', 'enabled', 'trusted_ports'],
 	reject: true
-});
+}));
 
 const callMulticastGet = rpc.declare({
 	object: 'wit-switch',
@@ -155,24 +182,24 @@ const callMulticastGet = rpc.declare({
 	params: ['bridge']
 });
 
-const callMulticastSet = rpc.declare({
+const callMulticastSet = guardWrite(rpc.declare({
 	object: 'wit-switch',
 	method: 'multicast_set',
 	params: ['bridge', 'snooping', 'querier'],
 	reject: true
-});
+}));
 
 const callStormList = rpc.declare({
 	object: 'wit-switch',
 	method: 'storm_list'
 });
 
-const callStormSet = rpc.declare({
+const callStormSet = guardWrite(rpc.declare({
 	object: 'wit-switch',
 	method: 'storm_set',
 	params: ['port', 'enabled', 'rate_kbps'],
 	reject: true
-});
+}));
 
 const callLldpStatus = rpc.declare({
 	object: 'wit-switch',
@@ -184,12 +211,12 @@ const callLldpNeighbors = rpc.declare({
 	method: 'lldp_neighbors'
 });
 
-const callLldpSet = rpc.declare({
+const callLldpSet = guardWrite(rpc.declare({
 	object: 'wit-switch',
 	method: 'lldp_set',
 	params: ['enabled', 'tx_interval'],
 	reject: true
-});
+}));
 
 function howToList(steps) {
 	return E('ol', { 'class': 'cbi-section-desc', 'style': 'margin:0.5em 0 0 1.5em' },
@@ -455,7 +482,8 @@ return view.extend({
 						'type': 'text',
 						'data-port': name,
 						'placeholder': _('optional'),
-						'value': label
+						'value': label,
+						'disabled': isReadonlyView
 					})
 				])
 			]);
@@ -478,7 +506,8 @@ return view.extend({
 				E('button', {
 					'class': 'btn cbi-button-action',
 					'type': 'button',
-					'click': ui.createHandlerFn(self, self.handleSavePortLabels)
+					'click': ui.createHandlerFn(self, self.handleSavePortLabels),
+					'disabled': isReadonlyView
 				}, [ _('Save labels') ])
 			])
 		]);
@@ -522,7 +551,7 @@ return view.extend({
 			}
 			ui.addNotification(null, E('p', {}, _('Port labels saved.')), 'info');
 		}).catch(function(err) {
-			ui.addNotification(null, E('p', {}, _('Save labels failed: %s').format(err)), 'danger');
+			ui.addNotification(null, E('p', {}, _('Save labels failed: %s').format(rpcErrorText(err))), 'danger');
 		});
 	},
 
@@ -540,7 +569,8 @@ return view.extend({
 						'type': 'checkbox',
 						'class': 'port-admin-input',
 						'data-port': name,
-						'checked': p.admin_up !== false ? 'checked' : null
+						'checked': p.admin_up !== false ? 'checked' : null,
+						'disabled': isReadonlyView
 					})
 				]),
 				E('td', { 'class': 'td' }, [ modes ])
@@ -565,7 +595,8 @@ return view.extend({
 				E('button', {
 					'class': 'btn cbi-button-action',
 					'type': 'button',
-					'click': ui.createHandlerFn(self, self.handlePortAdminApply)
+					'click': ui.createHandlerFn(self, self.handlePortAdminApply),
+					'disabled': isReadonlyView
 				}, [ _('Apply port admin') ])
 			])
 		]);
@@ -618,7 +649,7 @@ return view.extend({
 			}
 			ui.addNotification(null, E('p', {}, _('Port admin state applied.')), 'info');
 		}).catch(function(err) {
-			ui.addNotification(null, E('p', {}, _('Port admin failed: %s').format(err)), 'danger');
+			ui.addNotification(null, E('p', {}, _('Port admin failed: %s').format(rpcErrorText(err))), 'danger');
 		});
 	},
 
@@ -685,7 +716,8 @@ return view.extend({
 					'class': 'btn cbi-button cbi-button-remove',
 					'type': 'button',
 					'title': _('Remove VLAN'),
-					'click': ui.createHandlerFn(self, self.handleRemoveVlan, vid)
+					'click': ui.createHandlerFn(self, self.handleRemoveVlan, vid),
+					'disabled': isReadonlyView
 				}, [ '\u00d7' ])
 			]));
 		});
@@ -701,7 +733,8 @@ return view.extend({
 					E('select', {
 						'class': 'vlan-cell',
 						'data-vid': vid,
-						'data-port': port
+						'data-port': port,
+						'disabled': isReadonlyView
 					}, [
 						E('option', { value: '', selected: value === '' ? 'selected' : null }, [ '\u2014' ]),
 						E('option', { value: 'u', selected: value === 'u' ? 'selected' : null }, [ _('Access') ]),
@@ -732,6 +765,7 @@ return view.extend({
 						'pattern': '[0-9]*',
 						'maxlength': '4',
 						'placeholder': _('VLAN ID'),
+						'disabled': isReadonlyView,
 						'keydown': function(ev) {
 							if (ev.key !== 'Enter')
 								return;
@@ -743,7 +777,8 @@ return view.extend({
 					E('button', {
 						'class': 'btn cbi-button-action',
 						'type': 'button',
-						'click': ui.createHandlerFn(self, self.handleAddVlan)
+						'click': ui.createHandlerFn(self, self.handleAddVlan),
+						'disabled': isReadonlyView
 					}, [ _('Add VLAN') ])
 				])
 			])
@@ -808,6 +843,11 @@ return view.extend({
 	handleAddVlan: function(ev) {
 		if (ev)
 			ev.preventDefault();
+
+		if (isReadonlyView) {
+			ui.addNotification(null, E('p', {}, _('Permission denied')), 'danger');
+			return;
+		}
 
 		var input = document.querySelector('#new-vlan-id');
 		var vid = this.parseVlanIdInput(input);
@@ -892,7 +932,7 @@ return view.extend({
 		}).catch(function(err) {
 			if (err && err.message === 'cancelled')
 				return;
-			ui.addNotification(null, E('p', {}, _('Failed to remove VLAN %s: %s').format(vid, err)), 'danger');
+			ui.addNotification(null, E('p', {}, _('Failed to remove VLAN %s: %s').format(vid, rpcErrorText(err))), 'danger');
 		});
 	},
 
@@ -1089,6 +1129,11 @@ return view.extend({
 	performSave: function() {
 		var self = this;
 
+		if (isReadonlyView) {
+			ui.addNotification(null, E('p', {}, _('Permission denied')), 'danger');
+			return Promise.reject(new Error(_('Permission denied')));
+		}
+
 		self.ensurePendingVlanFromInput();
 		self.collectMatrixFromDom();
 
@@ -1134,7 +1179,7 @@ return view.extend({
 			}
 			if (err && err.message === 'noop')
 				return;
-			ui.addNotification(null, E('p', {}, _('Save failed: %s').format(err)), 'danger');
+			ui.addNotification(null, E('p', {}, _('Save failed: %s').format(rpcErrorText(err))), 'danger');
 			throw err;
 		});
 	},
@@ -1196,7 +1241,8 @@ return view.extend({
 						'class': 'btn cbi-button cbi-button-remove',
 						'type': 'button',
 						'title': _('Remove mirror'),
-						'click': ui.createHandlerFn(self, self.handleMirrorDelete, src)
+						'click': ui.createHandlerFn(self, self.handleMirrorDelete, src),
+						'disabled': isReadonlyView
 					}, [ '\u00d7' ])
 				])
 			]));
@@ -1219,13 +1265,13 @@ return view.extend({
 			].concat(rows)),
 			E('div', { 'class': 'cbi-page-actions' }, [
 				E('div', { 'class': 'left' }, [
-					E('select', { 'class': 'cbi-input-select', 'id': 'mirror-src' },
+					E('select', { 'class': 'cbi-input-select', 'id': 'mirror-src', 'disabled': isReadonlyView },
 						[E('option', { value: '' }, [_('Source port')])].concat(portOptions(ports))),
 					' ',
-					E('select', { 'class': 'cbi-input-select', 'id': 'mirror-dst' },
+					E('select', { 'class': 'cbi-input-select', 'id': 'mirror-dst', 'disabled': isReadonlyView },
 						[E('option', { value: '' }, [_('Destination port')])].concat(portOptions(ports))),
 					' ',
-					E('select', { 'class': 'cbi-input-select', 'id': 'mirror-dir' }, [
+					E('select', { 'class': 'cbi-input-select', 'id': 'mirror-dir', 'disabled': isReadonlyView }, [
 						E('option', { value: 'both' }, [_('Both')]),
 						E('option', { value: 'ingress' }, [_('Ingress')]),
 						E('option', { value: 'egress' }, [_('Egress')])
@@ -1234,7 +1280,8 @@ return view.extend({
 					E('button', {
 						'class': 'btn cbi-button-action',
 						'type': 'button',
-						'click': ui.createHandlerFn(self, self.handleMirrorAdd)
+						'click': ui.createHandlerFn(self, self.handleMirrorAdd),
+						'disabled': isReadonlyView
 					}, [ _('Add mirror') ])
 				])
 			])
@@ -1260,7 +1307,8 @@ return view.extend({
 						'class': 'btn cbi-button cbi-button-remove',
 						'type': 'button',
 						'title': _('Remove rate limit'),
-						'click': ui.createHandlerFn(self, self.handleQosDelete, port)
+						'click': ui.createHandlerFn(self, self.handleQosDelete, port),
+						'disabled': isReadonlyView
 					}, [ '\u00d7' ])
 				])
 			]));
@@ -1284,7 +1332,7 @@ return view.extend({
 			].concat(rows)),
 			E('div', { 'class': 'cbi-page-actions' }, [
 				E('div', { 'class': 'left' }, [
-					E('select', { 'class': 'cbi-input-select', 'id': 'qos-port' },
+					E('select', { 'class': 'cbi-input-select', 'id': 'qos-port', 'disabled': isReadonlyView },
 						[E('option', { value: '' }, [_('Port')])].concat(portOptions(ports))),
 					' ',
 					E('input', {
@@ -1293,7 +1341,8 @@ return view.extend({
 						'type': 'text',
 						'inputmode': 'numeric',
 						'placeholder': _('Ingress kbit/s'),
-						'size': '8'
+						'size': '8',
+						'disabled': isReadonlyView
 					}),
 					' ',
 					E('input', {
@@ -1302,7 +1351,8 @@ return view.extend({
 						'type': 'text',
 						'inputmode': 'numeric',
 						'placeholder': _('Egress kbit/s'),
-						'size': '8'
+						'size': '8',
+						'disabled': isReadonlyView
 					}),
 					' ',
 					E('input', {
@@ -1312,13 +1362,15 @@ return view.extend({
 						'inputmode': 'numeric',
 						'placeholder': _('Burst kB'),
 						'value': '32',
-						'size': '5'
+						'size': '5',
+						'disabled': isReadonlyView
 					}),
 					' ',
 					E('button', {
 						'class': 'btn cbi-button-action',
 						'type': 'button',
-						'click': ui.createHandlerFn(self, self.handleQosAdd)
+						'click': ui.createHandlerFn(self, self.handleQosAdd),
+						'disabled': isReadonlyView
 					}, [ _('Apply limit') ])
 				])
 			])
@@ -1339,7 +1391,8 @@ return view.extend({
 						'type': 'checkbox',
 						'class': 'port-isolated-input',
 						'data-port': name,
-						'checked': on ? 'checked' : null
+						'checked': on ? 'checked' : null,
+						'disabled': isReadonlyView
 					})
 				])
 			]);
@@ -1362,7 +1415,8 @@ return view.extend({
 				E('button', {
 					'class': 'btn cbi-button-action',
 					'type': 'button',
-					'click': ui.createHandlerFn(self, self.handleIsolationApply)
+					'click': ui.createHandlerFn(self, self.handleIsolationApply),
+					'disabled': isReadonlyView
 				}, [ _('Apply isolation') ])
 			])
 		]);
@@ -1400,7 +1454,7 @@ return view.extend({
 			self.rerenderFeatureSection('isolation');
 			ui.addNotification(null, E('p', {}, _('Port isolation applied.')), 'info');
 		}).catch(function(err) {
-			ui.addNotification(null, E('p', {}, _('Isolation failed: %s').format(err)), 'danger');
+			ui.addNotification(null, E('p', {}, _('Isolation failed: %s').format(rpcErrorText(err))), 'danger');
 		});
 	},
 
@@ -1439,7 +1493,8 @@ return view.extend({
 						'type': 'checkbox',
 						'class': 'dhcp-trust-input',
 						'data-port': name,
-						'checked': trusted ? 'checked' : null
+						'checked': trusted ? 'checked' : null,
+						'disabled': isReadonlyView
 					})
 				])
 			]);
@@ -1460,7 +1515,8 @@ return view.extend({
 						'type': 'checkbox',
 						'class': 'storm-enable-input',
 						'data-port': name,
-						'checked': on ? 'checked' : null
+						'checked': on ? 'checked' : null,
+						'disabled': isReadonlyView
 					})
 				]),
 				E('td', { 'class': 'td' }, [
@@ -1470,7 +1526,8 @@ return view.extend({
 						'data-port': name,
 						'inputmode': 'numeric',
 						'size': '6',
-						'value': String(s.rate_kbps != null ? s.rate_kbps : 512)
+						'value': String(s.rate_kbps != null ? s.rate_kbps : 512),
+						'disabled': isReadonlyView
 					})
 				])
 			]);
@@ -1495,7 +1552,7 @@ return view.extend({
 						'type': 'checkbox',
 						'id': 'dhcp-guard-enabled',
 						'checked': dhcpEnabled ? 'checked' : null,
-						'disabled': (caps.dhcp_guard === 'none') ? 'disabled' : null
+						'disabled': isReadonlyView || (caps.dhcp_guard === 'none') || null
 					})
 				])
 			]),
@@ -1509,7 +1566,8 @@ return view.extend({
 				E('button', {
 					'class': 'btn cbi-button-action',
 					'type': 'button',
-					'click': ui.createHandlerFn(self, self.handleDhcpGuardApply)
+					'click': ui.createHandlerFn(self, self.handleDhcpGuardApply),
+					'disabled': isReadonlyView
 				}, [ _('Apply DHCP guard') ])
 			]),
 
@@ -1522,7 +1580,7 @@ return view.extend({
 						'type': 'checkbox',
 						'id': 'igmp-snooping-enabled',
 						'checked': mc.snooping ? 'checked' : null,
-						'disabled': !mcSupported ? 'disabled' : null
+						'disabled': isReadonlyView || !mcSupported || null
 					})
 				])
 			]),
@@ -1533,7 +1591,7 @@ return view.extend({
 						'type': 'checkbox',
 						'id': 'igmp-querier-enabled',
 						'checked': mc.querier ? 'checked' : null,
-						'disabled': !mcSupported ? 'disabled' : null
+						'disabled': isReadonlyView || !mcSupported || null
 					})
 				])
 			]),
@@ -1541,7 +1599,8 @@ return view.extend({
 				E('button', {
 					'class': 'btn cbi-button-action',
 					'type': 'button',
-					'click': ui.createHandlerFn(self, self.handleMulticastApply)
+					'click': ui.createHandlerFn(self, self.handleMulticastApply),
+					'disabled': isReadonlyView
 				}, [ _('Apply IGMP settings') ])
 			]),
 
@@ -1559,7 +1618,7 @@ return view.extend({
 					'class': 'btn cbi-button-action',
 					'type': 'button',
 					'click': ui.createHandlerFn(self, self.handleStormApply),
-					'disabled': (data.stormBackend === 'none') ? 'disabled' : null
+					'disabled': isReadonlyView || (data.stormBackend === 'none') || null
 				}, [ _('Apply storm control') ])
 			])
 		]);
@@ -1586,7 +1645,7 @@ return view.extend({
 			self.rerenderFeatureSection('security');
 			ui.addNotification(null, E('p', {}, _('DHCP guard applied.')), 'info');
 		}).catch(function(err) {
-			ui.addNotification(null, E('p', {}, _('DHCP guard failed: %s').format(err)), 'danger');
+			ui.addNotification(null, E('p', {}, _('DHCP guard failed: %s').format(rpcErrorText(err))), 'danger');
 		});
 	},
 
@@ -1608,7 +1667,7 @@ return view.extend({
 			self.rerenderFeatureSection('security');
 			ui.addNotification(null, E('p', {}, _('IGMP settings applied.')), 'info');
 		}).catch(function(err) {
-			ui.addNotification(null, E('p', {}, _('IGMP settings failed: %s').format(err)), 'danger');
+			ui.addNotification(null, E('p', {}, _('IGMP settings failed: %s').format(rpcErrorText(err))), 'danger');
 		});
 	},
 
@@ -1648,7 +1707,7 @@ return view.extend({
 			self.rerenderFeatureSection('security');
 			ui.addNotification(null, E('p', {}, _('Storm control applied.')), 'info');
 		}).catch(function(err) {
-			ui.addNotification(null, E('p', {}, _('Storm control failed: %s').format(err)), 'danger');
+			ui.addNotification(null, E('p', {}, _('Storm control failed: %s').format(rpcErrorText(err))), 'danger');
 		});
 	},
 
@@ -1706,7 +1765,7 @@ return view.extend({
 						'type': 'checkbox',
 						'id': 'lldp-enabled',
 						'checked': enabled ? 'checked' : null,
-						'disabled': !available ? 'disabled' : null
+						'disabled': isReadonlyView || !available || null
 					})
 				])
 			]),
@@ -1720,7 +1779,7 @@ return view.extend({
 						'inputmode': 'numeric',
 						'size': '5',
 						'value': String(lldp.tx_interval != null ? lldp.tx_interval : 30),
-						'disabled': !available ? 'disabled' : null
+						'disabled': isReadonlyView || !available || null
 					})
 				])
 			]),
@@ -1729,7 +1788,7 @@ return view.extend({
 					'class': 'btn cbi-button-action',
 					'type': 'button',
 					'click': ui.createHandlerFn(self, self.handleLldpApply),
-					'disabled': !available ? 'disabled' : null
+					'disabled': isReadonlyView || !available || null
 				}, [ _('Apply LLDP') ]),
 				' ',
 				E('button', {
@@ -1771,7 +1830,7 @@ return view.extend({
 			self.rerenderFeatureSection('lldp');
 			ui.addNotification(null, E('p', {}, _('LLDP settings applied.')), 'info');
 		}).catch(function(err) {
-			ui.addNotification(null, E('p', {}, _('LLDP failed: %s').format(err)), 'danger');
+			ui.addNotification(null, E('p', {}, _('LLDP failed: %s').format(rpcErrorText(err))), 'danger');
 		});
 	},
 
@@ -1784,7 +1843,7 @@ return view.extend({
 			self.data.lldpNeighbors = res || {};
 			self.rerenderFeatureSection('lldp');
 		}).catch(function(err) {
-			ui.addNotification(null, E('p', {}, _('LLDP refresh failed: %s').format(err)), 'danger');
+			ui.addNotification(null, E('p', {}, _('LLDP refresh failed: %s').format(rpcErrorText(err))), 'danger');
 		});
 	},
 
@@ -1802,7 +1861,8 @@ return view.extend({
 					E('input', {
 						'type': 'checkbox',
 						'id': 'stp-enabled',
-						'checked': enabled ? 'checked' : null
+						'checked': enabled ? 'checked' : null,
+						'disabled': isReadonlyView
 					})
 				])
 			]),
@@ -1814,7 +1874,8 @@ return view.extend({
 						'id': 'stp-priority',
 						'type': 'text',
 						'inputmode': 'numeric',
-						'value': String(stp.priority != null ? stp.priority : 32768)
+						'value': String(stp.priority != null ? stp.priority : 32768),
+						'disabled': isReadonlyView
 					})
 				])
 			]),
@@ -1826,7 +1887,8 @@ return view.extend({
 						'id': 'stp-forward-delay',
 						'type': 'text',
 						'inputmode': 'numeric',
-						'value': String(stp.forward_delay != null ? stp.forward_delay : 1500)
+						'value': String(stp.forward_delay != null ? stp.forward_delay : 1500),
+						'disabled': isReadonlyView
 					})
 				])
 			]),
@@ -1838,7 +1900,8 @@ return view.extend({
 						'id': 'stp-hello-time',
 						'type': 'text',
 						'inputmode': 'numeric',
-						'value': String(stp.hello_time != null ? stp.hello_time : 200)
+						'value': String(stp.hello_time != null ? stp.hello_time : 200),
+						'disabled': isReadonlyView
 					})
 				])
 			]),
@@ -1850,7 +1913,8 @@ return view.extend({
 						'id': 'stp-max-age',
 						'type': 'text',
 						'inputmode': 'numeric',
-						'value': String(stp.max_age != null ? stp.max_age : 2000)
+						'value': String(stp.max_age != null ? stp.max_age : 2000),
+						'disabled': isReadonlyView
 					})
 				])
 			]),
@@ -1861,7 +1925,8 @@ return view.extend({
 				E('button', {
 					'class': 'btn cbi-button-action',
 					'type': 'button',
-					'click': ui.createHandlerFn(self, self.handleStpApply)
+					'click': ui.createHandlerFn(self, self.handleStpApply),
+					'disabled': isReadonlyView
 				}, [ _('Apply STP') ])
 			])
 		]);
@@ -1891,7 +1956,7 @@ return view.extend({
 		}).then(function() {
 			ui.addNotification(null, E('p', {}, _('Port mirror saved.')), 'info');
 		}).catch(function(err) {
-			ui.addNotification(null, E('p', {}, _('Mirror failed: %s').format(err)), 'danger');
+			ui.addNotification(null, E('p', {}, _('Mirror failed: %s').format(rpcErrorText(err))), 'danger');
 		});
 	},
 
@@ -1910,7 +1975,7 @@ return view.extend({
 		}).then(function() {
 			ui.addNotification(null, E('p', {}, _('Mirror removed.')), 'info');
 		}).catch(function(err) {
-			ui.addNotification(null, E('p', {}, _('Mirror delete failed: %s').format(err)), 'danger');
+			ui.addNotification(null, E('p', {}, _('Mirror delete failed: %s').format(rpcErrorText(err))), 'danger');
 		});
 	},
 
@@ -1939,7 +2004,7 @@ return view.extend({
 		}).then(function() {
 			ui.addNotification(null, E('p', {}, _('Rate limit saved.')), 'info');
 		}).catch(function(err) {
-			ui.addNotification(null, E('p', {}, _('QoS failed: %s').format(err)), 'danger');
+			ui.addNotification(null, E('p', {}, _('QoS failed: %s').format(rpcErrorText(err))), 'danger');
 		});
 	},
 
@@ -1958,7 +2023,7 @@ return view.extend({
 		}).then(function() {
 			ui.addNotification(null, E('p', {}, _('Rate limit removed.')), 'info');
 		}).catch(function(err) {
-			ui.addNotification(null, E('p', {}, _('QoS delete failed: %s').format(err)), 'danger');
+			ui.addNotification(null, E('p', {}, _('QoS delete failed: %s').format(rpcErrorText(err))), 'danger');
 		});
 	},
 
@@ -1983,7 +2048,7 @@ return view.extend({
 		}).then(function() {
 			ui.addNotification(null, E('p', {}, _('STP settings applied.')), 'info');
 		}).catch(function(err) {
-			ui.addNotification(null, E('p', {}, _('STP failed: %s').format(err)), 'danger');
+			ui.addNotification(null, E('p', {}, _('STP failed: %s').format(rpcErrorText(err))), 'danger');
 		});
 	},
 
@@ -2019,6 +2084,9 @@ return view.extend({
 
 		return E('div', { 'class': 'cbi-map', 'id': 'wit-switch-map' }, [
 			E('h2', {}, [_('Wit-Switch')]),
+			isReadonlyView ? E('div', { 'class': 'alert-message warning' }, [
+				_('This account has read-only access. Changes cannot be saved.')
+			]) : E([]),
 
 			E('div', { 'class': 'cbi-section', 'id': 'ws-platform' }, [
 				E('h3', {}, [_('Platform')]),
@@ -2057,7 +2125,8 @@ return view.extend({
 								'min': '1',
 								'max': '4094',
 								'placeholder': _('optional'),
-								'value': data.config.mgmt_vlan || ''
+								'value': data.config.mgmt_vlan || '',
+								'disabled': isReadonlyView
 							})
 						])
 					]),

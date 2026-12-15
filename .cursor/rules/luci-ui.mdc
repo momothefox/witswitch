@@ -27,6 +27,7 @@ UI calls ubus via `rpc.declare` pointing at `wit-switch` object. Do not shell ou
 - Confirm before apply if management VLAN/IP may change
 - Show read-only DSA port names; allow user aliases via `wit-switch` UCI
 - Match stock LuCI styling; reuse `network` widgets where possible
+- **ACL read-only:** use `L.hasViewPermission()` / `isReadonlyView` like stock LuCI; disable write controls; wrap write `rpc.declare` so ubus **Permission denied** and plugin `{error}` bodies surface in notifications (`rpcErrorText`)
 
 ## Do not duplicate
 
